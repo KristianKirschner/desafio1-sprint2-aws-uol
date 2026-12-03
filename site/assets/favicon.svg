@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kriss Veículos">
+  <rect width="64" height="64" fill="#0B5FC6"/>
+  <path fill="#FFFFFF" d="M15 10h10v17L40 10h12L34.5 29.5 53 54H40L27.5 36.5 25 39.2V54H15V10Z"/>
+  <path d="M10 49c10-7 19-10 29-8 6 1 11 4 15 8" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

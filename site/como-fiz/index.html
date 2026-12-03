@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Como o projeto Kriss Veículos foi construído: vídeo, catálogo, AWS, Lighthouse e BFF.">
+  <title>Como este projeto foi feito | Kriss Veículos</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">KRISS VEÍCULOS</a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="../index.html">Loja</a>
+        <a class="is-current" href="./" aria-current="page">
+          Como este projeto foi feito
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="how-main">
+
+    <section class="how-hero">
+      <div class="container narrow">
+        <h1>Como este projeto foi feito</h1>
+        <p>
+          Projeto desenvolvido para o desafio “Minha Loja no Ar”, do bootcamp AWS AI FDE for Commerce. A loja é demonstrativa e não processa pagamentos nem armazena dados.
+        </p>
+      </div>
+    </section>
+
+   <section class="how-section">
+  <div class="container narrow">
+    <h2>Vídeo de apresentação</h2>
+
+    <p class="section-copy">
+      A apresentação completa do projeto, das decisões técnicas
+      e dos resultados está disponível abaixo.
+    </p>
+
+    <p class="section-copy">
+      Vídeo auto-hospedado em <code>assets/video/apresentacao.mp4</code>.
+    </p>
+
+    <div class="video-frame">
+      <video controls preload="metadata">
+        <source
+          src="../assets/video/apresentacao.mp4"
+          type="video/mp4"
+        >
+        Seu navegador não suporta vídeo HTML5.
+      </video>
+    </div>
+  </div>
+</section>
+
+    <section class="how-section how-section-alt">
+      <div class="container narrow">
+        <h2>1. Organização do código</h2>
+
+<p>
+<a
+  class="github-link"
+  href="https://github.com/KristianKirschner/desafio1-sprint2-aws-uol"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Repositório no GitHub
+</a>
+</p>
+
+        <div class="code-map">
+<pre><code>desafio1-sprint2-aws-uol/
+├── site/                  front-end estático
+│   ├── index.html · produto.html · checkout.html
+│   ├── minhas-simulacoes.html · callback.html · 404.html
+│   ├── data/products.json
+│   ├── js/  (catalog, product, checkout, auth, simulacoes)
+│   ├── css/style.css
+│   ├── assets/  (images, diagrams, video)
+│   └── como-fiz/index.html
+├── backend/               Lambdas (Node.js) + testes
+├── infra/                 AWS CDK (TypeScript)
+└── docs/                  diagrama de arquitetura</code></pre>
+        </div>
+
+        <p>
+          O projeto foi separado por responsabilidade entre estrutura,
+          estilo, comportamento, dados e recursos.
+        </p>
+      </div>
+    </section>
+
+    <section class="how-section">
+      <div class="container narrow">
+        <h2>2. Catálogo separado do front</h2>
+
+        <div class="flow-diagram" aria-label="Fluxo do catálogo">
+          <div>products.json</div>
+          <span aria-hidden="true">→</span>
+          <div>fetch()</div>
+          <span aria-hidden="true">→</span>
+          <div>JavaScript</div>
+          <span aria-hidden="true">→</span>
+          <div>Estoque</div>
+        </div>
+
+        <p>
+          O catálogo fica em <code>products.json</code> e é carregado
+          pelo JavaScript com <code>fetch()</code>, mantendo os dados
+          separados da interface.
+        </p>
+      </div>
+    </section>
+
+    <section class="how-section how-section-alt">
+      <div class="container narrow">
+        <h2>3. Como eu levaria para a AWS</h2>
+
+        <img
+          class="project-diagram-image"
+          src="../assets/diagrams/arquitetura-aws.png"
+          alt="Diagrama da arquitetura AWS: navegador acessa o CloudFront, que utiliza o S3 como origem dos arquivos."
+          width="1448"
+          height="1086"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <p>
+          Uma possível arquitetura AWS para a versão estática do projeto.
+        </p>
+      </div>
+    </section>
+
+    <section class="how-section">
+      <div class="container narrow">
+        <h2>4. Lighthouse</h2>
+
+        <p>
+          Os resultados finais do Lighthouse são apresentados no vídeo,
+          utilizando a versão publicada do site.
+        </p>
+      </div>
+    </section>
+
+    <section class="how-section how-section-alt">
+      <div class="container narrow">
+        <h2>5. Onde eu usaria IA</h2>
+
+        <p>
+          Uma evolução possível seria usar IA para transformar a busca
+          atual em uma busca capaz de compreender intenção e recomendar
+          veículos mais adequados ao usuário.
+        </p>
+      </div>
+    </section>
+
+    <section class="how-section">
+      <div class="container narrow">
+        <h2>Bônus: onde entraria um BFF</h2>
+
+        <img
+          class="project-diagram-image"
+          src="../assets/diagrams/arquitetura-bff.png"
+          alt="Diagrama de BFF: Web passa por um Web BFF e Mobile passa por um Mobile BFF antes dos serviços e APIs."
+          width="1448"
+          height="1086"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <p>
+          O BFF entraria como uma camada específica entre cada cliente
+          e os serviços da aplicação em uma futura arquitetura com
+          Web e Mobile.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Kriss Veículos</p>
+      <a href="../index.html">Voltar para a loja</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulação de compra de veículo na Kriss Veículos.">
+  <title>Simulação de compra | Kriss Veículos</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js" defer></script>
+  <script src="js/checkout.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">KRISS VEÍCULOS</a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="index.html#catalogo">Estoque</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="checkout-main">
+    <div class="container">
+      <a id="backToProduct" class="back-link" href="index.html#catalogo">← Voltar para o veículo</a>
+
+      <div class="checkout-layout">
+        <section class="checkout-content">
+          <h1>Simulação de compra</h1>
+          <p class="checkout-intro">Informe seus dados e escolha a forma de pagamento.</p>
+
+          <div id="authGate" class="auth-gate" hidden>
+            <p>Para enviar sua simulação, entre na sua conta ou crie uma gratuitamente.</p>
+            <button id="loginButton" class="button button-primary" type="button">Entrar ou criar conta</button>
+          </div>
+
+          <form id="checkoutForm" class="checkout-form">
+            <section class="form-section" aria-labelledby="dados-title">
+              <h2 id="dados-title">Dados para contato</h2>
+              <div class="form-grid">
+                <label>
+                  Nome completo
+                  <input type="text" name="name" autocomplete="name" required minlength="3">
+                </label>
+                <label>
+                  Telefone
+                  <input type="tel" name="phone" autocomplete="tel" required placeholder="(00) 00000-0000">
+                </label>
+                <label class="form-span-2">
+                  E-mail
+                  <input type="email" name="email" autocomplete="email" required>
+                </label>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="pagamento-title">
+              <h2 id="pagamento-title">Forma de pagamento</h2>
+              <fieldset class="payment-fieldset">
+                <legend class="visually-hidden">Escolha a forma de pagamento</legend>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="avista" required>
+                  <span>À vista</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="financiamento">
+                  <span>Financiamento</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="boleto">
+                  <span>Boleto</span>
+                </label>
+              </fieldset>
+
+              <div id="financingFields" class="financing-fields" hidden>
+                <label>
+                  Valor de entrada
+                  <input id="downPayment" type="number" name="downPayment" min="0" step="500" placeholder="30000">
+                </label>
+                <label>
+                  Número de parcelas
+                  <select id="installments" name="installments">
+                    <option value="12">12 parcelas</option>
+                    <option value="24">24 parcelas</option>
+                    <option value="36" selected>36 parcelas</option>
+                    <option value="48">48 parcelas</option>
+                  </select>
+                </label>
+                <div id="financingPreview" class="financing-preview"></div>
+              </div>
+            </section>
+
+            <p id="formError" class="form-error" role="alert" hidden></p>
+            <button id="submitButton" class="button button-primary" type="submit">Simular proposta</button>
+          </form>
+
+          <div id="successMessage" class="success-panel" hidden aria-live="assertive">
+            <strong>Simulação enviada!</strong>
+            <p id="successDetail">Estamos processando sua proposta.</p>
+            <p><a href="minhas-simulacoes.html">Acompanhar em “Minhas simulações”</a></p>
+          </div>
+        </section>
+
+        <aside id="checkoutSummary" class="checkout-summary" aria-label="Resumo do veículo">
+          <p>Carregando veículo...</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Kriss Veículos</p>
+      <a href="como-fiz/">Como este projeto foi feito</a>
+    </div>
+  </footer>
+</body>
+</html>
