@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acompanhe suas simulações de compra na Kriss Veículos.">
+  <title>Minhas simulações | Kriss Veículos</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js" defer></script>
+  <script src="js/simulacoes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">KRISS VEÍCULOS</a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="index.html#catalogo">Estoque</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="detail-main">
+    <div class="container">
+      <div class="page-heading">
+        <div>
+          <h1>Minhas simulações</h1>
+          <p>Cada simulação é processada de forma assíncrona; o status atualiza sozinho.</p>
+        </div>
+      </div>
+      <div id="simStatus" class="status-message" aria-live="polite">Carregando…</div>
+      <div id="simList" class="sim-list"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Kriss Veículos</p>
+      <a href="como-fiz/">Como este projeto foi feito</a>
+    </div>
+  </footer>
+</body>
+</html>
