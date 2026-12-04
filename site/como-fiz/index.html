@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Como o projeto Kriss Veículos foi construído: vídeo, catálogo, AWS, Lighthouse e BFF.">
+  <meta name="description" content="Como o projeto Kriss Veículos foi construído: arquitetura serverless na AWS, fluxo orientado a eventos e CDK.">
   <title>Como este projeto foi feito | Kriss Veículos</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="stylesheet" href="../css/style.css">
@@ -31,156 +31,83 @@
       <div class="container narrow">
         <h1>Como este projeto foi feito</h1>
         <p>
-          Projeto desenvolvido para o desafio “Minha Loja no Ar”, do bootcamp AWS AI FDE for Commerce. A loja é demonstrativa e não processa pagamentos nem armazena dados.
+          Arquitetura headless e orientada a eventos desenvolvida para o bootcamp AWS AI FDE for Commerce. A loja permite autenticar usuários e registrar simulações de compra de forma assíncrona na AWS.
         </p>
       </div>
     </section>
-
-   <section class="how-section">
-  <div class="container narrow">
-    <h2>Vídeo de apresentação</h2>
-
-    <p class="section-copy">
-      A apresentação completa do projeto, das decisões técnicas
-      e dos resultados está disponível abaixo.
-    </p>
-
-    <p class="section-copy">
-      Vídeo auto-hospedado em <code>assets/video/apresentacao.mp4</code>.
-    </p>
-
-    <div class="video-frame">
-      <video controls preload="metadata">
-        <source
-          src="../assets/video/apresentacao.mp4"
-          type="video/mp4"
-        >
-        Seu navegador não suporta vídeo HTML5.
-      </video>
-    </div>
-  </div>
-</section>
 
     <section class="how-section how-section-alt">
       <div class="container narrow">
         <h2>1. Organização do código</h2>
 
-<p>
-<a
-  class="github-link"
-  href="https://github.com/KristianKirschner/desafio1-sprint2-aws-uol"
-  target="_blank"
-  rel="noopener noreferrer"
->
-  Repositório no GitHub
-</a>
-</p>
+        <p>
+          <a
+            class="github-link"
+            href="https://github.com/KristianKirschner/desafio1-sprint2-aws-uol"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repositório no GitHub
+          </a>
+        </p>
 
         <div class="code-map">
 <pre><code>desafio1-sprint2-aws-uol/
-├── site/                  front-end estático
+├── site/                  front-end estático (S3 + CloudFront)
 │   ├── index.html · produto.html · checkout.html
 │   ├── minhas-simulacoes.html · callback.html · 404.html
 │   ├── data/products.json
 │   ├── js/  (catalog, product, checkout, auth, simulacoes)
 │   ├── css/style.css
-│   ├── assets/  (images, diagrams, video)
+│   ├── assets/  (images)
 │   └── como-fiz/index.html
 ├── backend/               Lambdas (Node.js) + testes
 ├── infra/                 AWS CDK (TypeScript)
-└── docs/                  diagrama de arquitetura</code></pre>
+└── docs/                  diagramas e documentação</code></pre>
         </div>
 
         <p>
-          O projeto foi separado por responsabilidade entre estrutura,
-          estilo, comportamento, dados e recursos.
+          O monorepo separa front-end estático, funções Lambda e infraestrutura como código (IaC) provisionada via AWS CDK.
         </p>
       </div>
     </section>
 
     <section class="how-section">
       <div class="container narrow">
-        <h2>2. Catálogo separado do front</h2>
+        <h2>2. Fluxo desacoplado e orientado a eventos</h2>
 
-        <div class="flow-diagram" aria-label="Fluxo do catálogo">
-          <div>products.json</div>
+        <div class="flow-diagram" aria-label="Fluxo da simulação">
+          <div>Front-end</div>
           <span aria-hidden="true">→</span>
-          <div>fetch()</div>
+          <div>API Gateway + Cognito</div>
           <span aria-hidden="true">→</span>
-          <div>JavaScript</div>
+          <div>Lambda + DynamoDB</div>
           <span aria-hidden="true">→</span>
-          <div>Estoque</div>
+          <div>EventBridge / SQS / SNS</div>
         </div>
 
         <p>
-          O catálogo fica em <code>products.json</code> e é carregado
-          pelo JavaScript com <code>fetch()</code>, mantendo os dados
-          separados da interface.
+          O catálogo é servido de forma estática via <code>products.json</code>, enquanto a criação e consulta de simulações passam por rotas protegidas por JWT (Amazon Cognito) no API Gateway, persistindo no DynamoDB e disparando eventos assíncronos via EventBridge, filas SQS (com DLQ) e notificações SNS.
         </p>
       </div>
     </section>
 
     <section class="how-section how-section-alt">
       <div class="container narrow">
-        <h2>3. Como eu levaria para a AWS</h2>
-
-        <img
-          class="project-diagram-image"
-          src="../assets/diagrams/arquitetura-aws.png"
-          alt="Diagrama da arquitetura AWS: navegador acessa o CloudFront, que utiliza o S3 como origem dos arquivos."
-          width="1448"
-          height="1086"
-          loading="lazy"
-          decoding="async"
-        >
+        <h2>3. Arquitetura AWS</h2>
 
         <p>
-          Uma possível arquitetura AWS para a versão estática do projeto.
+          A infraestrutura é 100% serverless e provisionada via AWS CDK: o front-end é entregue pelo CloudFront a partir de um bucket S3 privado (OAC), a API HTTP valida tokens JWT com Amazon Cognito e integra funções Lambda ao DynamoDB On-Demand e ao barramento EventBridge para processamento assíncrono.
         </p>
       </div>
     </section>
 
     <section class="how-section">
       <div class="container narrow">
-        <h2>4. Lighthouse</h2>
+        <h2>4. Decisões de FinOps e resiliência</h2>
 
         <p>
-          Os resultados finais do Lighthouse são apresentados no vídeo,
-          utilizando a versão publicada do site.
-        </p>
-      </div>
-    </section>
-
-    <section class="how-section how-section-alt">
-      <div class="container narrow">
-        <h2>5. Onde eu usaria IA</h2>
-
-        <p>
-          Uma evolução possível seria usar IA para transformar a busca
-          atual em uma busca capaz de compreender intenção e recomendar
-          veículos mais adequados ao usuário.
-        </p>
-      </div>
-    </section>
-
-    <section class="how-section">
-      <div class="container narrow">
-        <h2>Bônus: onde entraria um BFF</h2>
-
-        <img
-          class="project-diagram-image"
-          src="../assets/diagrams/arquitetura-bff.png"
-          alt="Diagrama de BFF: Web passa por um Web BFF e Mobile passa por um Mobile BFF antes dos serviços e APIs."
-          width="1448"
-          height="1086"
-          loading="lazy"
-          decoding="async"
-        >
-
-        <p>
-          O BFF entraria como uma camada específica entre cada cliente
-          e os serviços da aplicação em uma futura arquitetura com
-          Web e Mobile.
+          Todos os serviços operam no modelo pay-per-use (sem NAT Gateway, VPC ociosa ou instâncias fixas), contando com Dead-Letter Queues (DLQ) nas filas SQS para garantir reprocessamento seguro em caso de falha nos consumidores.
         </p>
       </div>
     </section>
