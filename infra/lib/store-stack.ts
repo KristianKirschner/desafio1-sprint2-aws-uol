@@ -1,0 +1,313 @@
+import * as path from "node:path";
+import * as cdk from "aws-cdk-lib";
+import { Construct } from "constructs";
+import * as s3 from "aws-cdk-lib/aws-s3";
+import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
+import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
+import * as cognito from "aws-cdk-lib/aws-cognito";
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as lambda from "aws-cdk-lib/aws-lambda";
+import * as eventsources from "aws-cdk-lib/aws-lambda-event-sources";
+import * as logs from "aws-cdk-lib/aws-logs";
+import * as events from "aws-cdk-lib/aws-events";
+import * as targets from "aws-cdk-lib/aws-events-targets";
+import * as sqs from "aws-cdk-lib/aws-sqs";
+import * as sns from "aws-cdk-lib/aws-sns";
+import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
+import * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
+import * as integrations from "aws-cdk-lib/aws-apigatewayv2-integrations";
+import * as authorizers from "aws-cdk-lib/aws-apigatewayv2-authorizers";
+
+export interface StoreStackProps extends cdk.StackProps {
+  notificationEmail?: string;
+}
+
+const SITE_DIR = path.join(__dirname, "..", "..", "site");
+const BACKEND_DIR = path.join(__dirname, "..", "..", "backend");
+
+export class StoreStack extends cdk.Stack {
+  constructor(scope: Construct, id: string, props: StoreStackProps = {}) {
+    super(scope, id, props);
+
+    // Tudo é "descartável": cdk destroy remove o stack inteiro (importante para o crédito de US$ 20).
+    const removal = cdk.RemovalPolicy.DESTROY;
+
+    // ───────────────────────── Front-end: S3 privado + CloudFront ─────────────────────────
+    const siteBucket = new s3.Bucket(this, "SiteBucket", {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      removalPolicy: removal,
+      autoDeleteObjects: true,
+    });
+
+    // Function de borda: "/como-fiz" -> 301 "/como-fiz/" e "/como-fiz/" -> "/como-fiz/index.html"
+    // (S3 como origem REST não resolve index.html de subpastas sozinho).
+    const rewriteFn = new cloudfront.Function(this, "DirectoryIndexFn", {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      comment: "Resolve index.html em subpastas",
+      code: cloudfront.FunctionCode.fromInline(`
+function handler(event) {
+  var req = event.request;
+  var uri = req.uri;
+  var last = uri.substring(uri.lastIndexOf('/') + 1);
+  if (uri.endsWith('/')) {
+    req.uri = uri + 'index.html';
+  } else if (last.indexOf('.') === -1) {
+    return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: uri + '/' } } };
+  }
+  return req;
+}`),
+    });
+
+    const distribution = new cloudfront.Distribution(this, "SiteDistribution", {
+      comment: "Kriss Veiculos - site estatico",
+      defaultRootObject: "index.html",
+      // O público é brasileiro: ALL inclui os edges da América do Sul (o custo extra é irrisório no free tier).
+      priceClass: cloudfront.PriceClass.PRICE_CLASS_ALL,
+      httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
+      defaultBehavior: {
+        origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket),
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        // Respeita o Cache-Control definido em cada arquivo no deploy (min 1s, default 1d, max 1y).
+        cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+        responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+        compress: true,
+        functionAssociations: [
+          { function: rewriteFn, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+        ],
+      },
+      errorResponses: [
+        // bucket privado devolve 403 para chave inexistente -> mostramos 404 amigável
+        { httpStatus: 403, responseHttpStatus: 404, responsePagePath: "/404.html", ttl: cdk.Duration.minutes(1) },
+        { httpStatus: 404, responseHttpStatus: 404, responsePagePath: "/404.html", ttl: cdk.Duration.minutes(1) },
+      ],
+    });
+    const siteUrl = `https://${distribution.distributionDomainName}`;
+
+    // ───────────────────────── Autenticação: Cognito (plus) ─────────────────────────
+    const userPool = new cognito.UserPool(this, "UserPool", {
+      userPoolName: "kriss-veiculos-clientes",
+      selfSignUpEnabled: true,
+      signInAliases: { email: true },
+      autoVerify: { email: true },
+      standardAttributes: { email: { required: true, mutable: false } },
+      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+      removalPolicy: removal,
+    });
+
+    const userPoolClient = userPool.addClient("WebClient", {
+      generateSecret: false, // SPA/JS puro: usa Authorization Code + PKCE
+      authFlows: {},
+      oAuth: {
+        flows: { authorizationCodeGrant: true },
+        scopes: [cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL, cognito.OAuthScope.PROFILE],
+        callbackUrls: [`${siteUrl}/callback.html`, "http://localhost:8080/callback.html"],
+        logoutUrls: [`${siteUrl}/`, "http://localhost:8080/"],
+      },
+      supportedIdentityProviders: [cognito.UserPoolClientIdentityProvider.COGNITO],
+      idTokenValidity: cdk.Duration.hours(1),
+      accessTokenValidity: cdk.Duration.hours(1),
+      refreshTokenValidity: cdk.Duration.days(7),
+      preventUserExistenceErrors: true,
+    });
+
+    const userPoolDomain = userPool.addDomain("HostedUiDomain", {
+      // prefixo precisa ser único globalmente -> usa o ID da conta
+      cognitoDomain: { domainPrefix: `kriss-loja-${cdk.Aws.ACCOUNT_ID}` },
+    });
+
+    // ───────────────────────── Dados + barramento de eventos ─────────────────────────
+    const table = new dynamodb.Table(this, "SimulationsTable", {
+      partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },
+      sortKey: { name: "sk", type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      removalPolicy: removal,
+    });
+
+    const bus = new events.EventBus(this, "StoreBus", { eventBusName: "kriss-store-bus" });
+
+    // ───────────────────────── Lambdas ─────────────────────────
+    const commonFn: Omit<lambda.FunctionProps, "handler" | "logGroup"> = {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      architecture: lambda.Architecture.ARM_64, // ~20% mais barato
+      code: lambda.Code.fromAsset(BACKEND_DIR, { exclude: ["test", "*.md", "node_modules"] }),
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(10),
+      environment: {
+        TABLE_NAME: table.tableName,
+        EVENT_BUS_NAME: bus.eventBusName,
+        SITE_BUCKET: siteBucket.bucketName,
+        NODE_OPTIONS: "--enable-source-maps",
+      },
+    };
+    const mkLogs = (name: string) =>
+      new logs.LogGroup(this, `${name}Logs`, { retention: logs.RetentionDays.ONE_WEEK, removalPolicy: removal });
+
+    const createFn = new lambda.Function(this, "CreateSimulationFn", {
+      ...commonFn,
+      handler: "create-simulation.handler",
+      logGroup: mkLogs("CreateSimulation"),
+      description: "POST /simulations: valida, grava e publica SimulationRequested",
+    });
+    const listFn = new lambda.Function(this, "ListSimulationsFn", {
+      ...commonFn,
+      handler: "list-simulations.handler",
+      logGroup: mkLogs("ListSimulations"),
+      description: "GET /simulations: histórico do usuário logado",
+    });
+    const processFn = new lambda.Function(this, "ProcessSimulationFn", {
+      ...commonFn,
+      handler: "process-simulation.handler",
+      logGroup: mkLogs("ProcessSimulation"),
+      description: "Consome a fila, calcula a proposta e publica SimulationProcessed",
+      environment: { ...commonFn.environment, MONTHLY_RATE: "0.0189" },
+    });
+
+    table.grantWriteData(createFn);
+    table.grantReadData(listFn);
+    table.grantWriteData(processFn);
+    siteBucket.grantRead(createFn, "data/products.json");
+    bus.grantPutEventsTo(createFn);
+    bus.grantPutEventsTo(processFn);
+
+    // ───────────────────────── Eventos: EventBridge -> SQS -> Lambda ─────────────────────────
+    const dlq = new sqs.Queue(this, "ProposalDlq", { retentionPeriod: cdk.Duration.days(14), removalPolicy: removal });
+    const queue = new sqs.Queue(this, "ProposalQueue", {
+      visibilityTimeout: cdk.Duration.seconds(60),
+      deadLetterQueue: { queue: dlq, maxReceiveCount: 3 },
+      removalPolicy: removal,
+    });
+
+    new events.Rule(this, "SimulationRequestedRule", {
+      eventBus: bus,
+      description: "SimulationRequested -> fila de propostas",
+      eventPattern: { source: ["kriss.store"], detailType: ["SimulationRequested"] },
+      targets: [new targets.SqsQueue(queue)],
+    });
+
+    processFn.addEventSource(
+      new eventsources.SqsEventSource(queue, { batchSize: 5, reportBatchItemFailures: true })
+    );
+
+    // Notificação por e-mail (opcional) quando uma simulação é processada
+    const topic = new sns.Topic(this, "SellerTopic", { displayName: "Kriss Veículos - novas simulações" });
+    if (props.notificationEmail) {
+      topic.addSubscription(new subs.EmailSubscription(props.notificationEmail));
+    }
+    new events.Rule(this, "SimulationProcessedNotifyRule", {
+      eventBus: bus,
+      description: "SimulationProcessed -> SNS (e-mail ao vendedor)",
+      eventPattern: { source: ["kriss.store"], detailType: ["SimulationProcessed"] },
+      targets: [
+        new targets.SnsTopic(topic, {
+          message: events.RuleTargetInput.fromText(
+            `Nova simulação ${events.EventField.fromPath("$.detail.simulationId")}: ` +
+              `${events.EventField.fromPath("$.detail.vehicleLabel")} ` +
+              `(pagamento: ${events.EventField.fromPath("$.detail.payment")}). ` +
+              `Consulte os dados do cliente na tabela DynamoDB.`
+          ),
+        }),
+      ],
+    });
+
+    // Auditoria: todos os eventos da loja ficam visíveis no CloudWatch Logs (ótimo para demonstrar o fluxo)
+    const auditLogs = new logs.LogGroup(this, "EventsAuditLogs", {
+      logGroupName: "/kriss/store-events",
+      retention: logs.RetentionDays.ONE_WEEK,
+      removalPolicy: removal,
+    });
+    new events.Rule(this, "AuditRule", {
+      eventBus: bus,
+      description: "Todos os eventos -> CloudWatch Logs",
+      eventPattern: { source: ["kriss.store"] },
+      targets: [new targets.CloudWatchLogGroup(auditLogs)],
+    });
+
+    // ───────────────────────── API HTTP + autorizador Cognito ─────────────────────────
+    const api = new apigwv2.HttpApi(this, "HttpApi", {
+      apiName: "kriss-store-api",
+      corsPreflight: {
+        allowOrigins: [siteUrl, "http://localhost:8080"],
+        allowMethods: [apigwv2.CorsHttpMethod.GET, apigwv2.CorsHttpMethod.POST, apigwv2.CorsHttpMethod.OPTIONS],
+        allowHeaders: ["authorization", "content-type"],
+        maxAge: cdk.Duration.hours(1),
+      },
+    });
+    const jwtAuth = new authorizers.HttpUserPoolAuthorizer("CognitoAuthorizer", userPool, {
+      userPoolClients: [userPoolClient],
+    });
+    api.addRoutes({
+      path: "/simulations",
+      methods: [apigwv2.HttpMethod.POST],
+      integration: new integrations.HttpLambdaIntegration("CreateInt", createFn),
+      authorizer: jwtAuth,
+    });
+    api.addRoutes({
+      path: "/simulations",
+      methods: [apigwv2.HttpMethod.GET],
+      integration: new integrations.HttpLambdaIntegration("ListInt", listFn),
+      authorizer: jwtAuth,
+    });
+    // Freio de gastos: limita requisições mesmo sob abuso
+    (api.defaultStage!.node.defaultChild as apigwv2.CfnStage).defaultRouteSettings = {
+      throttlingRateLimit: 20,
+      throttlingBurstLimit: 40,
+    };
+
+    // ───────────────────────── Deploy do site (3 etapas, cada uma com seu Cache-Control) ─────────────────────────
+    // 1) Imagens: raramente mudam -> cache longo no navegador e no edge.
+    const assetsDeploy = new s3deploy.BucketDeployment(this, "DeployAssets", {
+      sources: [s3deploy.Source.asset(path.join(SITE_DIR, "assets"))],
+      destinationBucket: siteBucket,
+      destinationKeyPrefix: "assets",
+      cacheControl: [s3deploy.CacheControl.fromString("public, max-age=604800, s-maxage=31536000")],
+      prune: true,
+    });
+
+    // 2) HTML/CSS/JS/JSON: navegador SEMPRE revalida (max-age=0); o edge guarda por 1 dia (s-maxage)
+    //    e é limpo pela invalidação a cada deploy.
+    const pagesDeploy = new s3deploy.BucketDeployment(this, "DeployPages", {
+      sources: [s3deploy.Source.asset(SITE_DIR, { exclude: ["assets/**", "config.json"] })],
+      destinationBucket: siteBucket,
+      cacheControl: [s3deploy.CacheControl.fromString("public, max-age=0, s-maxage=86400, must-revalidate")],
+      prune: false, // prune=true apagaria assets/ e config.json (outros deployments no mesmo bucket)
+    });
+
+    // 3) config.json gerado com os valores reais do stack (API, Cognito). Nunca fica em cache.
+    //    Roda por último e dispara UMA invalidação de "/*" no CloudFront.
+    const configDeploy = new s3deploy.BucketDeployment(this, "DeployConfig", {
+      sources: [
+        s3deploy.Source.jsonData("config.json", {
+          region: this.region,
+          apiUrl: api.apiEndpoint,
+          cognito: {
+            clientId: userPoolClient.userPoolClientId,
+            domain: userPoolDomain.baseUrl(),
+          },
+        }),
+      ],
+      destinationBucket: siteBucket,
+      cacheControl: [s3deploy.CacheControl.noCache()],
+      prune: false,
+      distribution,
+      distributionPaths: ["/*"],
+    });
+    configDeploy.node.addDependency(assetsDeploy, pagesDeploy);
+
+    // A Lambda lê data/products.json: só pode rodar depois que o site foi publicado
+    createFn.node.addDependency(pagesDeploy);
+
+    // ───────────────────────── Outputs ─────────────────────────
+    new cdk.CfnOutput(this, "SiteUrl", { value: siteUrl, description: "URL pública da loja" });
+    new cdk.CfnOutput(this, "ApiUrl", { value: api.apiEndpoint });
+    new cdk.CfnOutput(this, "DistributionId", { value: distribution.distributionId });
+    new cdk.CfnOutput(this, "UserPoolId", { value: userPool.userPoolId });
+    new cdk.CfnOutput(this, "UserPoolClientId", { value: userPoolClient.userPoolClientId });
+    new cdk.CfnOutput(this, "CognitoDomain", { value: userPoolDomain.baseUrl() });
+    new cdk.CfnOutput(this, "SiteBucketName", { value: siteBucket.bucketName });
+    new cdk.CfnOutput(this, "SimulationsTableName", { value: table.tableName });
+    new cdk.CfnOutput(this, "DeadLetterQueueUrl", { value: dlq.queueUrl });
+  }
+}
