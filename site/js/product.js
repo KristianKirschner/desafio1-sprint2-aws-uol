@@ -136,10 +136,7 @@ async function loadProduct() {
   if (!id) return showNotFound();
 
   try {
-    const response = await fetch("data/products.json");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-    const products = await response.json();
+    const products = await window.loadCatalog();
     const product = products.find((item) => item.id === id);
 
     product ? renderProduct(product) : showNotFound();

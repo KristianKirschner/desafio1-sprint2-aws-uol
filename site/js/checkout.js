@@ -140,10 +140,7 @@ async function loadCheckout() {
   }
 
   try {
-    const response = await fetch("data/products.json");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-    const products = await response.json();
+    const products = await window.loadCatalog();
     selectedProduct = products.find((item) => item.id === id);
 
     if (!selectedProduct) {

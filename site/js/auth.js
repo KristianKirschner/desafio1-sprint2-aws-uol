@@ -135,6 +135,15 @@
     window.location.assign(url.href);
   }
 
+  /** Catálogo público (GET /vehicles). */
+  window.loadCatalog = async () => {
+    await ready;
+    if (!config) throw new Error("config.json ausente");
+    const res = await fetch(`${config.apiUrl}/vehicles`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+
   async function apiFetch(path, options = {}) {
     await ready;
     const token = await getIdToken();

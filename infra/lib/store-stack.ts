@@ -1,4 +1,6 @@
+import * as fs from "node:fs";
 import * as path from "node:path";
+import * as cr from "aws-cdk-lib/custom-resources";
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import * as s3 from "aws-cdk-lib/aws-s3";
@@ -25,6 +27,17 @@ export interface StoreStackProps extends cdk.StackProps {
 
 const SITE_DIR = path.join(__dirname, "..", "..", "site");
 const BACKEND_DIR = path.join(__dirname, "..", "..", "backend");
+const CATALOG_FILE = path.join(__dirname, "..", "..", "data", "products.json");
+
+/** Converte um valor JSON para o formato de atributo do DynamoDB. */
+function toAttr(v: unknown): object {
+  if (v === null) return { NULL: true };
+  if (typeof v === "string") return { S: v };
+  if (typeof v === "number") return { N: String(v) };
+  if (typeof v === "boolean") return { BOOL: v };
+  if (Array.isArray(v)) return { L: v.map(toAttr) };
+  return { M: Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, toAttr(x)])) };
+}
 
 export class StoreStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: StoreStackProps = {}) {
@@ -123,8 +136,40 @@ function handler(event) {
       partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "sk", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      stream: dynamodb.StreamViewType.NEW_IMAGE,
       removalPolicy: removal,
     });
+
+    const vehicles = new dynamodb.Table(this, "VehiclesTable", {
+      partitionKey: { name: "id", type: dynamodb.AttributeType.NUMBER },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      removalPolicy: removal,
+    });
+
+    // Seed do catálogo (BatchWriteItem aceita até 25 itens por chamada)
+    const catalog: { id: number }[] = JSON.parse(fs.readFileSync(CATALOG_FILE, "utf8"));
+    const catalogHash = cdk.FileSystem.fingerprint(CATALOG_FILE);
+    for (let i = 0; i < catalog.length; i += 25) {
+      const seed: cr.AwsSdkCall = {
+        service: "DynamoDB",
+        action: "batchWriteItem",
+        parameters: {
+          RequestItems: {
+            [vehicles.tableName]: catalog.slice(i, i + 25).map((item) => ({
+              PutRequest: { Item: (toAttr(item) as { M: object }).M },
+            })),
+          },
+        },
+        physicalResourceId: cr.PhysicalResourceId.of(`seed-${i}-${catalogHash}`),
+      };
+      new cr.AwsCustomResource(this, `SeedVehicles${i}`, {
+        onCreate: seed,
+        onUpdate: seed,
+        policy: cr.AwsCustomResourcePolicy.fromStatements([
+          new cdk.aws_iam.PolicyStatement({ actions: ["dynamodb:BatchWriteItem"], resources: [vehicles.tableArn] }),
+        ]),
+      });
+    }
 
     const bus = new events.EventBus(this, "StoreBus", { eventBusName: "kriss-store-bus" });
 
@@ -138,7 +183,7 @@ function handler(event) {
       environment: {
         TABLE_NAME: table.tableName,
         EVENT_BUS_NAME: bus.eventBusName,
-        SITE_BUCKET: siteBucket.bucketName,
+        VEHICLES_TABLE: vehicles.tableName,
         NODE_OPTIONS: "--enable-source-maps",
       },
     };
@@ -149,7 +194,7 @@ function handler(event) {
       ...commonFn,
       handler: "create-simulation.handler",
       logGroup: mkLogs("CreateSimulation"),
-      description: "POST /simulations: valida, grava e publica SimulationRequested",
+      description: "POST /simulations: valida e grava a simulação",
     });
     const listFn = new lambda.Function(this, "ListSimulationsFn", {
       ...commonFn,
@@ -161,16 +206,49 @@ function handler(event) {
       ...commonFn,
       handler: "process-simulation.handler",
       logGroup: mkLogs("ProcessSimulation"),
-      description: "Consome a fila, calcula a proposta e publica SimulationProcessed",
+      description: "Consome a fila, calcula e grava a proposta",
       environment: { ...commonFn.environment, MONTHLY_RATE: "0.0189" },
     });
 
+    const vehiclesFn = new lambda.Function(this, "ListVehiclesFn", {
+      ...commonFn,
+      handler: "list-vehicles.handler",
+      logGroup: mkLogs("ListVehicles"),
+      description: "GET /vehicles: catálogo público",
+    });
+    const publishFn = new lambda.Function(this, "PublishEventsFn", {
+      ...commonFn,
+      handler: "publish-events.handler",
+      logGroup: mkLogs("PublishEvents"),
+      description: "DynamoDB Stream -> EventBridge",
+    });
+    const streamDlq = new sqs.Queue(this, "StreamDlq", { retentionPeriod: cdk.Duration.days(14), removalPolicy: removal });
+    publishFn.addEventSource(
+      new eventsources.DynamoEventSource(table, {
+        startingPosition: lambda.StartingPosition.TRIM_HORIZON,
+        batchSize: 10,
+        retryAttempts: 10,
+        reportBatchItemFailures: true,
+        onFailure: new eventsources.SqsDlq(streamDlq),
+        filters: [
+          lambda.FilterCriteria.filter({
+            eventName: lambda.FilterRule.isEqual("INSERT"),
+            dynamodb: { NewImage: { status: { S: lambda.FilterRule.isEqual("RECEIVED") } } },
+          }),
+          lambda.FilterCriteria.filter({
+            eventName: lambda.FilterRule.isEqual("MODIFY"),
+            dynamodb: { NewImage: { status: { S: lambda.FilterRule.isEqual("PROCESSED") } } },
+          }),
+        ],
+      })
+    );
+
+    vehicles.grantReadData(createFn);
+    vehicles.grantReadData(vehiclesFn);
     table.grantWriteData(createFn);
     table.grantReadData(listFn);
     table.grantWriteData(processFn);
-    siteBucket.grantRead(createFn, "data/products.json");
-    bus.grantPutEventsTo(createFn);
-    bus.grantPutEventsTo(processFn);
+    bus.grantPutEventsTo(publishFn);
 
     // ───────────────────────── Eventos: EventBridge -> SQS -> Lambda ─────────────────────────
     const dlq = new sqs.Queue(this, "ProposalDlq", { retentionPeriod: cdk.Duration.days(14), removalPolicy: removal });
@@ -239,6 +317,11 @@ function handler(event) {
       userPoolClients: [userPoolClient],
     });
     api.addRoutes({
+      path: "/vehicles",
+      methods: [apigwv2.HttpMethod.GET],
+      integration: new integrations.HttpLambdaIntegration("VehiclesInt", vehiclesFn),
+    });
+    api.addRoutes({
       path: "/simulations",
       methods: [apigwv2.HttpMethod.POST],
       integration: new integrations.HttpLambdaIntegration("CreateInt", createFn),
@@ -295,9 +378,6 @@ function handler(event) {
       distributionPaths: ["/*"],
     });
     configDeploy.node.addDependency(assetsDeploy, pagesDeploy);
-
-    // A Lambda lê data/products.json: só pode rodar depois que o site foi publicado
-    createFn.node.addDependency(pagesDeploy);
 
     // ───────────────────────── Outputs ─────────────────────────
     new cdk.CfnOutput(this, "SiteUrl", { value: siteUrl, description: "URL pública da loja" });

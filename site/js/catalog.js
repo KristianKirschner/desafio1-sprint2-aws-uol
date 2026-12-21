@@ -225,10 +225,7 @@ clearFiltersButton.addEventListener("click", () => {
 
 async function loadProducts() {
   try {
-    const response = await fetch("data/products.json");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-    state.products = await response.json();
+    state.products = await window.loadCatalog();
     renderProducts();
   } catch (error) {
     console.error("Falha ao carregar catálogo:", error);

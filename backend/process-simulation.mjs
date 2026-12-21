@@ -1,15 +1,13 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { EventBridgeClient, PutEventsCommand } from "@aws-sdk/client-eventbridge";
 import { calculateProposal } from "./lib/simulation.mjs";
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
-const events = new EventBridgeClient({});
 const MONTHLY_RATE = Number(process.env.MONTHLY_RATE ?? "0.0189");
 
 /**
  * Consumidor da fila SQS (alimentada pela regra do EventBridge para "SimulationRequested").
- * Calcula a proposta, atualiza o item e publica "SimulationProcessed".
+ * Calcula a proposta, atualiza o item (o evento "SimulationProcessed" sai pelo Stream).
  * Idempotente: a atualização condicional só ocorre se o status ainda for RECEIVED.
  */
 export const handler = async (sqsEvent) => {
@@ -48,24 +46,6 @@ export const handler = async (sqsEvent) => {
         if (err.name === "ConditionalCheckFailedException") continue; // já processado (reentrega)
         throw err;
       }
-
-      await events.send(
-        new PutEventsCommand({
-          Entries: [
-            {
-              EventBusName: process.env.EVENT_BUS_NAME,
-              Source: "kriss.store",
-              DetailType: "SimulationProcessed",
-              Detail: JSON.stringify({
-                simulationId: detail.simulationId,
-                vehicleLabel: detail.vehicleLabel,
-                payment: detail.payment,
-                proposal,
-              }),
-            },
-          ],
-        })
-      );
     } catch (err) {
       console.error("Falha ao processar", record.messageId, err);
       batchItemFailures.push({ itemIdentifier: record.messageId });

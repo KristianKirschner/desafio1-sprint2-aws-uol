@@ -56,7 +56,6 @@
 ├── site/                  front-end estático (S3 + CloudFront)
 │   ├── index.html · produto.html · checkout.html
 │   ├── minhas-simulacoes.html · callback.html · 404.html
-│   ├── data/products.json
 │   ├── js/  (catalog, product, checkout, auth, simulacoes)
 │   ├── css/style.css
 │   ├── assets/  (images)
@@ -87,7 +86,7 @@
         </div>
 
         <p>
-          O catálogo é servido de forma estática via <code>products.json</code>, enquanto a criação e consulta de simulações passam por rotas protegidas por JWT (Amazon Cognito) no API Gateway, persistindo no DynamoDB e disparando eventos assíncronos via EventBridge, filas SQS (com DLQ) e notificações SNS.
+          O catálogo fica no DynamoDB e é lido por <code>GET /vehicles</code>, enquanto a criação e consulta de simulações passam por rotas protegidas por JWT (Amazon Cognito) no API Gateway, persistindo no DynamoDB e disparando eventos assíncronos via EventBridge, filas SQS (com DLQ) e notificações SNS.
         </p>
       </div>
     </section>

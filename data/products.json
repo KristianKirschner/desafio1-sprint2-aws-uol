@@ -1,0 +1,218 @@
+[
+  {
+    "id": 1,
+    "marca": "Chevrolet",
+    "modelo": "Celta",
+    "versao": "LT 1.0",
+    "anoFabricacao": 2013,
+    "anoModelo": 2014,
+    "categoria": "entrada",
+    "preco": 36900,
+    "quilometragem": 161700,
+    "combustivel": "Flex",
+    "cambio": "Manual",
+    "cor": "Vermelho",
+    "descricao": "Uma ótima opção para quem procura um carro econômico, simples de manter e fácil de usar no dia a dia. O Celta tem dimensões compactas, boa facilidade para estacionar e uma mecânica conhecida no mercado brasileiro. Esta unidade é uma alternativa interessante para primeiro carro, deslocamentos urbanos e para quem busca baixo custo de uso sem abrir mão da praticidade.",
+    "imagens": [
+      "assets/images/celta/01.webp",
+      "assets/images/celta/02.webp",
+      "assets/images/celta/03.webp",
+      "assets/images/celta/04.webp"
+    ],
+    "destaques": [
+      "Econômico para o dia a dia",
+      "Mecânica simples e conhecida",
+      "Compacto e fácil de estacionar",
+      "Boa opção como primeiro carro"
+    ]
+  },
+  {
+    "id": 2,
+    "marca": "Fiat",
+    "modelo": "Palio",
+    "versao": "Attractive 1.0",
+    "anoFabricacao": 2015,
+    "anoModelo": 2016,
+    "categoria": "entrada",
+    "preco": 42900,
+    "quilometragem": 96320,
+    "combustivel": "Flex",
+    "cambio": "Manual",
+    "cor": "Prata",
+    "descricao": "O Palio é uma escolha bastante equilibrada para quem procura um hatch de entrada com manutenção acessível e bom espaço para a rotina. A versão Attractive 1.0 entrega uma condução simples e confortável, com proposta voltada principalmente para uso urbano. É um carro indicado para quem valoriza praticidade, custo-benefício e facilidade de manutenção.",
+    "imagens": [
+      "assets/images/palio/01.webp",
+      "assets/images/palio/02.webp",
+      "assets/images/palio/03.webp",
+      "assets/images/palio/04.webp"
+    ],
+    "destaques": [
+      "Bom custo de manutenção",
+      "Confortável para uso urbano",
+      "Boa disponibilidade de peças",
+      "Ótimo custo-benefício"
+    ]
+  },
+  {
+    "id": 3,
+    "marca": "Volkswagen",
+    "modelo": "Gol",
+    "versao": "Trendline 1.0",
+    "anoFabricacao": 2017,
+    "anoModelo": 2018,
+    "categoria": "entrada",
+    "preco": 49900,
+    "quilometragem": 92600,
+    "combustivel": "Flex",
+    "cambio": "Manual",
+    "cor": "Branco",
+    "descricao": "Um dos modelos mais conhecidos do mercado brasileiro, o Gol continua sendo uma opção muito procurada por quem quer simplicidade, robustez e facilidade de manutenção. A versão Trendline 1.0 atende bem à rotina na cidade e também encara viagens com tranquilidade. É uma escolha segura para quem procura um usado versátil e com ampla oferta de peças e serviços.",
+    "imagens": [
+      "assets/images/gol/01.webp",
+      "assets/images/gol/02.webp",
+      "assets/images/gol/03.webp",
+      "assets/images/gol/04.webp"
+    ],
+    "destaques": [
+      "Modelo muito conhecido no mercado",
+      "Manutenção descomplicada",
+      "Bom para cidade e estrada",
+      "Ampla oferta de peças"
+    ]
+  },
+  {
+    "id": 4,
+    "marca": "Renault",
+    "modelo": "Sandero",
+    "versao": "Expression 1.0",
+    "anoFabricacao": 2018,
+    "anoModelo": 2019,
+    "categoria": "entrada",
+    "preco": 54900,
+    "quilometragem": 79210,
+    "combustivel": "Flex",
+    "cambio": "Manual",
+    "cor": "Prata",
+    "descricao": "O Sandero se destaca principalmente pelo espaço interno e pela praticidade. Mesmo sendo um hatch compacto, oferece boa acomodação para passageiros e porta-malas útil para a rotina. A versão Expression 1.0 é uma alternativa interessante para quem procura um carro simples, confortável e funcional para família, trabalho ou uso diário.",
+    "imagens": [
+      "assets/images/sandero/01.webp",
+      "assets/images/sandero/02.webp",
+      "assets/images/sandero/03.webp",
+      "assets/images/sandero/04.webp"
+    ],
+    "destaques": [
+      "Bom espaço interno",
+      "Porta-malas útil para a categoria",
+      "Condução simples e confortável",
+      "Boa opção para uso familiar"
+    ]
+  },
+  {
+    "id": 5,
+    "marca": "Fiat",
+    "modelo": "Argo",
+    "versao": "Drive 1.0",
+    "anoFabricacao": 2021,
+    "anoModelo": 2022,
+    "categoria": "recente",
+    "preco": 64900,
+    "quilometragem": 52140,
+    "combustivel": "Flex",
+    "cambio": "Manual",
+    "cor": "Branco",
+    "descricao": "Uma excelente opção para quem procura um hatch mais atual, econômico e confortável para o dia a dia. O Argo Drive combina dimensões compactas com bom aproveitamento interno e uma condução leve, funcionando bem tanto na cidade quanto em pequenas viagens. Esta unidade entrega uma proposta equilibrada para quem quer um carro moderno sem sair de uma faixa de preço acessível.",
+    "imagens": [
+      "assets/images/argo/01.webp",
+      "assets/images/argo/02.webp",
+      "assets/images/argo/03.webp",
+      "assets/images/argo/04.webp"
+    ],
+    "destaques": [
+      "Bom aproveitamento interno",
+      "Condução leve no uso urbano",
+      "Visual atual e funcional",
+      "Equilíbrio entre conforto e economia"
+    ]
+  },
+  {
+    "id": 6,
+    "marca": "Chevrolet",
+    "modelo": "Onix",
+    "versao": "LT 1.0 Turbo AT",
+    "anoFabricacao": 2022,
+    "anoModelo": 2023,
+    "categoria": "recente",
+    "preco": 79900,
+    "quilometragem": 43680,
+    "combustivel": "Flex",
+    "cambio": "Automático",
+    "cor": "Branco",
+    "descricao": "O Onix LT Turbo é uma opção interessante para quem busca um hatch moderno, econômico e com desempenho mais ágil no uso cotidiano. O câmbio automático torna a condução mais confortável no trânsito, enquanto o motor turbo oferece boas respostas sem perder a proposta de eficiência. É um carro versátil para quem alterna entre cidade, estrada e rotina de trabalho.",
+    "imagens": [
+      "assets/images/onix/01.webp",
+      "assets/images/onix/02.webp",
+      "assets/images/onix/03.webp",
+      "assets/images/onix/04.webp"
+    ],
+    "destaques": [
+      "Motor 1.0 turbo",
+      "Câmbio automático",
+      "Boa eficiência no uso diário",
+      "Versátil para cidade e estrada"
+    ]
+  },
+  {
+    "id": 7,
+    "marca": "Volkswagen",
+    "modelo": "Polo",
+    "versao": "Comfortline 1.0 TSI AT",
+    "anoFabricacao": 2022,
+    "anoModelo": 2023,
+    "categoria": "recente",
+    "preco": 84900,
+    "quilometragem": 38940,
+    "combustivel": "Flex",
+    "cambio": "Automático",
+    "cor": "Preto",
+    "descricao": "O Polo Comfortline é indicado para quem procura um hatch compacto com conjunto mais refinado e bom desempenho. A combinação do motor 1.0 TSI com câmbio automático deixa a condução confortável no trânsito e segura em viagens. É uma opção equilibrada para quem quer praticidade no dia a dia, acabamento funcional e uma experiência de direção mais completa.",
+    "imagens": [
+      "assets/images/polo/01.webp",
+      "assets/images/polo/02.webp",
+      "assets/images/polo/03.webp",
+      "assets/images/polo/04.webp"
+    ],
+    "destaques": [
+      "Motor 1.0 TSI",
+      "Câmbio automático",
+      "Bom comportamento em estrada",
+      "Conjunto equilibrado para uso diário"
+    ]
+  },
+  {
+    "id": 8,
+    "marca": "Hyundai",
+    "modelo": "HB20",
+    "versao": "Comfort 1.0",
+    "anoFabricacao": 2023,
+    "anoModelo": 2024,
+    "categoria": "recente",
+    "preco": 74900,
+    "quilometragem": 29760,
+    "combustivel": "Flex",
+    "cambio": "Manual",
+    "cor": "Prata",
+    "descricao": "O HB20 Comfort é uma opção moderna e versátil para quem procura um carro compacto, econômico e agradável de dirigir. Seu porte facilita bastante o uso urbano, enquanto o espaço interno atende bem à rotina de passageiros e pequenas viagens. Esta unidade é indicada para quem busca um modelo recente, com proposta simples, prática e de bom custo-benefício.",
+    "imagens": [
+      "assets/images/hb20/01.webp",
+      "assets/images/hb20/02.webp",
+      "assets/images/hb20/03.webp",
+      "assets/images/hb20/04.webp"
+    ],
+    "destaques": [
+      "Modelo recente",
+      "Compacto e versátil",
+      "Boa proposta para uso urbano",
+      "Equilíbrio entre economia e conforto"
+    ]
+  }
+]
