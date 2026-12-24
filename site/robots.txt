@@ -1,0 +1,16 @@
+# Kriss Veículos
+# Decisão: liberamos buscadores e assistentes de IA que citam a loja com link nas páginas
+# públicas, e bloqueamos crawlers de treinamento e as áreas de usuário.
+
+User-agent: *
+Allow: /
+Disallow: /checkout.html
+Disallow: /minhas-simulacoes.html
+Disallow: /callback.html
+
+# Crawlers usados só para treinar modelos
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+Disallow: /

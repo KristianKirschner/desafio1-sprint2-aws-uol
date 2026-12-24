@@ -65,6 +65,7 @@ function handler(event) {
   var req = event.request;
   var uri = req.uri;
   var last = uri.substring(uri.lastIndexOf('/') + 1);
+  if (uri.indexOf('/.well-known/') === 0) return req;
   if (uri.endsWith('/')) {
     req.uri = uri + 'index.html';
   } else if (last.indexOf('.') === -1) {
@@ -352,7 +353,7 @@ function handler(event) {
     // 2) HTML/CSS/JS/JSON: navegador SEMPRE revalida (max-age=0); o edge guarda por 1 dia (s-maxage)
     //    e é limpo pela invalidação a cada deploy.
     const pagesDeploy = new s3deploy.BucketDeployment(this, "DeployPages", {
-      sources: [s3deploy.Source.asset(SITE_DIR, { exclude: ["assets/**", "config.json"] })],
+      sources: [s3deploy.Source.asset(SITE_DIR, { exclude: ["assets/**", "config.json", "produto-1.html"] })],
       destinationBucket: siteBucket,
       cacheControl: [s3deploy.CacheControl.fromString("public, max-age=0, s-maxage=86400, must-revalidate")],
       prune: false, // prune=true apagaria assets/ e config.json (outros deployments no mesmo bucket)
@@ -362,6 +363,11 @@ function handler(event) {
     //    Roda por último e dispara UMA invalidação de "/*" no CloudFront.
     const configDeploy = new s3deploy.BucketDeployment(this, "DeployConfig", {
       sources: [
+        // Página estática com JSON-LD: o domínio do CloudFront só existe no deploy
+        s3deploy.Source.data(
+          "produto-1.html",
+          fs.readFileSync(path.join(SITE_DIR, "produto-1.html"), "utf8").replaceAll("__SITE_URL__", siteUrl)
+        ),
         s3deploy.Source.jsonData("config.json", {
           region: this.region,
           apiUrl: api.apiEndpoint,
@@ -378,6 +384,43 @@ function handler(event) {
       distributionPaths: ["/*"],
     });
     configDeploy.node.addDependency(assetsDeploy, pagesDeploy);
+
+    // Manifesto UCP (/.well-known/ucp): sem extensão, então precisa de content-type explícito
+    const ucpDeploy = new s3deploy.BucketDeployment(this, "DeployUcp", {
+      sources: [
+        s3deploy.Source.jsonData(".well-known/ucp", {
+          ucp: {
+            version: "2026-04-08",
+            services: {
+              "dev.ucp.shopping": [
+                {
+                  version: "2026-04-08",
+                  spec: "https://ucp.dev/2026-04-08/specification/overview",
+                  transport: "rest",
+                  endpoint: api.apiEndpoint,
+                },
+              ],
+            },
+            // Nenhuma capability padrão do UCP é declarada: a API não implementa catalog/checkout/order do UCP.
+            capabilities: {},
+          },
+          // Extensão não padrão: endpoints reais da API da loja
+          "x-endpoints": [
+            { method: "GET", path: "/vehicles", auth: "none", description: "Lista o estoque de veículos" },
+            { method: "POST", path: "/simulations", auth: "jwt", description: "Cria uma simulação de compra" },
+            { method: "GET", path: "/simulations", auth: "jwt", description: "Lista as simulações do usuário" },
+          ],
+          "x-auth": { type: "oauth2", provider: "amazon-cognito", flow: "authorization_code_pkce", token: "Bearer JWT" },
+        }),
+      ],
+      destinationBucket: siteBucket,
+      contentType: "application/json",
+      cacheControl: [s3deploy.CacheControl.noCache()],
+      prune: false,
+      distribution,
+      distributionPaths: ["/.well-known/*"],
+    });
+    ucpDeploy.node.addDependency(configDeploy);
 
     // ───────────────────────── Outputs ─────────────────────────
     new cdk.CfnOutput(this, "SiteUrl", { value: siteUrl, description: "URL pública da loja" });

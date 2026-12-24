@@ -136,3 +136,9 @@ Para evitar custos residuais após a avaliação:
 cd infra
 npx cdk destroy
 ```
+
+## Descoberta por agentes (SEO / UCP)
+
+- `site/produto-1.html`: página estática com JSON-LD (`Product` + `Offer`), conferida contra `data/products.json` por `backend/test/jsonld.test.mjs`.
+- `site/robots.txt`: libera buscadores e assistentes de IA nas páginas públicas e bloqueia crawlers de treinamento e as áreas de usuário.
+- `/.well-known/ucp`: manifesto no formato de perfil do UCP (versão 2026-04-08) com o endpoint da API. Ele **não declara capabilities padrão do UCP**, porque a API não implementa catalog, checkout ou order do protocolo. Os endpoints reais estão na extensão não padrão `x-endpoints`.
