@@ -1,0 +1,20 @@
+# Kriss Veículos
+
+> Loja online de carros usados. Cada veículo tem página própria com ficha técnica e preço; a compra é feita por simulação, um carro por vez.
+
+## Estoque
+
+- [Chevrolet Celta LT 1.0 2013/2014](__SITE_URL__/produto-1.html): R$ 36.900,00, 161.700 km, câmbio Manual, Flex, cor Vermelho
+- [Fiat Palio Attractive 1.0 2015/2016](__SITE_URL__/produto-2.html): R$ 42.900,00, 96.320 km, câmbio Manual, Flex, cor Prata
+- [Volkswagen Gol Trendline 1.0 2017/2018](__SITE_URL__/produto-3.html): R$ 49.900,00, 92.600 km, câmbio Manual, Flex, cor Branco
+- [Renault Sandero Expression 1.0 2018/2019](__SITE_URL__/produto-4.html): R$ 54.900,00, 79.210 km, câmbio Manual, Flex, cor Prata
+- [Fiat Argo Drive 1.0 2021/2022](__SITE_URL__/produto-5.html): R$ 64.900,00, 52.140 km, câmbio Manual, Flex, cor Branco
+- [Chevrolet Onix LT 1.0 Turbo AT 2022/2023](__SITE_URL__/produto-6.html): R$ 79.900,00, 43.680 km, câmbio Automático, Flex, cor Branco
+- [Volkswagen Polo Comfortline 1.0 TSI AT 2022/2023](__SITE_URL__/produto-7.html): R$ 84.900,00, 38.940 km, câmbio Automático, Flex, cor Preto
+- [Hyundai HB20 Comfort 1.0 2023/2024](__SITE_URL__/produto-8.html): R$ 74.900,00, 29.760 km, câmbio Manual, Flex, cor Prata
+
+## Para agentes
+
+- Manifesto de descoberta: __SITE_URL__/.well-known/ucp
+- Catálogo completo em JSON: GET /vehicles na API indicada no manifesto
+- Sitemap: __SITE_URL__/sitemap.xml

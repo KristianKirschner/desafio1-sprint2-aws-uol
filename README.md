@@ -139,6 +139,7 @@ npx cdk destroy
 
 ## Descoberta por agentes (SEO / UCP)
 
-- `site/produto-1.html`: página estática com JSON-LD (`Product` + `Offer`), conferida contra `data/products.json` por `backend/test/jsonld.test.mjs`.
-- `site/robots.txt`: libera buscadores e assistentes de IA nas páginas públicas e bloqueia crawlers de treinamento e as áreas de usuário.
+- `scripts/build-geo.mjs`: gera, a partir de `data/products.json`, uma página estática por veículo (`site/produto-<id>.html`) com JSON-LD (`Product` + `Offer`), além de `sitemap.xml` e `llms.txt`. Roda sozinho antes do `deploy` e do `synth`, e o domínio do CloudFront entra no lugar de `__SITE_URL__` durante o deploy. Como tudo vem da ficha, não há atributo inventado; `backend/test/jsonld.test.mjs` confere cada página contra o catálogo (`UsedCondition` se a quilometragem for maior que zero).
+- Os cards da vitrine e o checkout apontam para essas páginas estáticas, legíveis por crawlers e assistentes sem executar JavaScript.
+- `site/robots.txt` (inclui `Sitemap:`): libera buscadores e assistentes de IA nas páginas públicas e bloqueia crawlers de treinamento e as áreas de usuário.
 - `/.well-known/ucp`: manifesto no formato de perfil do UCP (versão 2026-04-08) com o endpoint da API. Ele **não declara capabilities padrão do UCP**, porque a API não implementa catalog, checkout ou order do protocolo. Os endpoints reais estão na extensão não padrão `x-endpoints`.

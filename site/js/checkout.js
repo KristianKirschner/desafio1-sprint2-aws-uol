@@ -28,7 +28,7 @@ function getPrimaryImage(product) {
 }
 
 function renderSummary(product) {
-  backToProduct.href = `produto.html?id=${product.id}`;
+  backToProduct.href = `produto-${product.id}.html`;
   summary.innerHTML = `
     <img src="${getPrimaryImage(product)}" alt="${product.marca} ${product.modelo}" width="800" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/sem-foto.svg'">
     <div class="summary-body">

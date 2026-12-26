@@ -4,13 +4,16 @@
   "private": true,
   "description": "Infraestrutura (AWS CDK) da loja headless Kriss Veículos",
   "scripts": {
+    "geo": "node ../scripts/build-geo.mjs",
+    "predeploy": "npm run geo",
+    "presynth": "npm run geo",
     "build": "tsc --noEmit",
     "synth": "cdk synth",
     "diff": "cdk diff",
     "bootstrap": "cdk bootstrap",
     "deploy": "cdk deploy --require-approval never --outputs-file ../cdk-outputs.json",
     "destroy": "cdk destroy --force",
-    "test:backend": "node --test ../backend/test/"
+    "test:backend": "node --test \"../backend/test/*.test.mjs\""
   },
   "dependencies": {
     "aws-cdk-lib": "^2.230.0",

@@ -103,7 +103,7 @@ function setImageFallback(image) {
 function createProductCard(product, index) {
   const card = document.createElement("a");
   card.className = "product-card";
-  card.href = `produto.html?id=${product.id}`;
+  card.href = `produto-${product.id}.html`;
   card.setAttribute("aria-label", `Ver ${product.marca} ${product.modelo} ${product.versao}`);
 
   const imageLoading = index === 0 ? "eager" : "lazy";

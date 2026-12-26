@@ -4,6 +4,7 @@
 
 User-agent: *
 Allow: /
+Sitemap: __SITE_URL__/sitemap.xml
 Disallow: /checkout.html
 Disallow: /minhas-simulacoes.html
 Disallow: /callback.html

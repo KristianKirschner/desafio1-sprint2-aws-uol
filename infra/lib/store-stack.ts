@@ -27,6 +27,11 @@ export interface StoreStackProps extends cdk.StackProps {
 
 const SITE_DIR = path.join(__dirname, "..", "..", "site");
 const BACKEND_DIR = path.join(__dirname, "..", "..", "backend");
+const SITE_DIR_GEO = path.join(__dirname, "..", "..", "site");
+/** Arquivos do site que carregam __SITE_URL__ e são publicados com a URL real do CloudFront. */
+const GEO_FILES = fs
+  .readdirSync(SITE_DIR_GEO)
+  .filter((f) => /^produto-\d+\.html$/.test(f) || ["sitemap.xml", "llms.txt", "robots.txt"].includes(f));
 const CATALOG_FILE = path.join(__dirname, "..", "..", "data", "products.json");
 
 /** Converte um valor JSON para o formato de atributo do DynamoDB. */
@@ -353,7 +358,7 @@ function handler(event) {
     // 2) HTML/CSS/JS/JSON: navegador SEMPRE revalida (max-age=0); o edge guarda por 1 dia (s-maxage)
     //    e é limpo pela invalidação a cada deploy.
     const pagesDeploy = new s3deploy.BucketDeployment(this, "DeployPages", {
-      sources: [s3deploy.Source.asset(SITE_DIR, { exclude: ["assets/**", "config.json", "produto-1.html"] })],
+      sources: [s3deploy.Source.asset(SITE_DIR, { exclude: ["assets/**", "config.json", ...GEO_FILES] })],
       destinationBucket: siteBucket,
       cacheControl: [s3deploy.CacheControl.fromString("public, max-age=0, s-maxage=86400, must-revalidate")],
       prune: false, // prune=true apagaria assets/ e config.json (outros deployments no mesmo bucket)
@@ -363,10 +368,9 @@ function handler(event) {
     //    Roda por último e dispara UMA invalidação de "/*" no CloudFront.
     const configDeploy = new s3deploy.BucketDeployment(this, "DeployConfig", {
       sources: [
-        // Página estática com JSON-LD: o domínio do CloudFront só existe no deploy
-        s3deploy.Source.data(
-          "produto-1.html",
-          fs.readFileSync(path.join(SITE_DIR, "produto-1.html"), "utf8").replaceAll("__SITE_URL__", siteUrl)
+        // Páginas GEO (geradas por scripts/build-geo.mjs): o domínio do CloudFront só existe no deploy
+        ...GEO_FILES.map((name) =>
+          s3deploy.Source.data(name, fs.readFileSync(path.join(SITE_DIR, name), "utf8").replaceAll("__SITE_URL__", siteUrl))
         ),
         s3deploy.Source.jsonData("config.json", {
           region: this.region,
