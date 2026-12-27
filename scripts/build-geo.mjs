@@ -1,10 +1,15 @@
 // Gera as páginas estáticas de produto (JSON-LD), sitemap.xml e llms.txt a partir de data/products.json.
 // __SITE_URL__ é trocado pela URL do CloudFront no deploy (infra/lib/store-stack.ts).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const U = "__SITE_URL__";
 const products = JSON.parse(readFileSync(new URL("data/products.json", root), "utf8"));
+
+// Só entra no site o enriquecimento que uma pessoa revisou ("revisado": true em data/enrichment.json)
+const enrFile = new URL("data/enrichment.json", root);
+const enriquecimento = existsSync(enrFile) ? JSON.parse(readFileSync(enrFile, "utf8")) : {};
+const enr = (p) => (enriquecimento[p.id]?.revisado ? enriquecimento[p.id] : null);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\u00a0/g, " ");
@@ -30,6 +35,7 @@ function jsonLd(p) {
       { "@type": "PropertyValue", name: "Câmbio", value: p.cambio },
       { "@type": "PropertyValue", name: "Cor", value: p.cor },
     ],
+    ...(enr(p) ? { keywords: enr(p).palavrasChave.join(", ") } : {}),
     offers: {
       "@type": "Offer",
       url: `${U}/produto-${p.id}.html`,
@@ -39,6 +45,29 @@ function jsonLd(p) {
       itemCondition: p.quilometragem > 0 ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
     },
   };
+}
+
+function faqJsonLd(p) {
+  const e = enr(p);
+  if (!e) return "";
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: e.perguntasFrequentes.map((f) => ({ "@type": "Question", name: f.pergunta, acceptedAnswer: { "@type": "Answer", text: f.resposta } })),
+  };
+  return `\n  <script type="application/ld+json">\n${JSON.stringify(ld, null, 2)}\n  </script>`;
+}
+
+function faqHtml(p) {
+  const e = enr(p);
+  if (!e) return "";
+  return `
+            <h2>Resumo</h2>
+            <p>${esc(e.resumo)}</p>
+            <h2>Perguntas frequentes</h2>
+            <dl>
+${e.perguntasFrequentes.map((f) => `              <dt>${esc(f.pergunta)}</dt>\n              <dd>${esc(f.resposta)}</dd>`).join("\n")}
+            </dl>`;
 }
 
 function page(p) {
@@ -57,7 +86,7 @@ function page(p) {
   <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
 ${JSON.stringify(jsonLd(p), null, 2)}
-  </script>
+  </script>${faqJsonLd(p)}
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -100,7 +129,7 @@ ${imgs}
             <h2>Destaques</h2>
             <ul>
 ${p.destaques.map((d) => `              <li>${esc(d)}</li>`).join("\n")}
-            </ul>
+            </ul>${faqHtml(p)}
           </div>
         </section>
       </div>

@@ -14,7 +14,9 @@ const state = {
   price: "todos",
   year: "todos",
   transmission: "todos",
-  sort: "recentes"
+  sort: "recentes",
+  searching: false,
+  semantic: null // { query, mode, scores: Map(id -> score) } da última busca semântica
 };
 
 const moneyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -24,6 +26,10 @@ const moneyFormatter = new Intl.NumberFormat("pt-BR", {
 });
 
 const numberFormatter = new Intl.NumberFormat("pt-BR");
+
+function semanticActive() {
+  return state.semantic && state.semantic.query === state.query.trim() && state.semantic.mode === "semantic";
+}
 
 function normalizeText(value) {
   return String(value)
@@ -36,6 +42,7 @@ function normalizeText(value) {
 function matchesSearch(product) {
   const query = normalizeText(state.query);
   if (!query) return true;
+  if (semanticActive() && state.semantic.scores.has(product.id)) return true;
 
   const searchableText = [
     product.marca,
@@ -147,6 +154,12 @@ function getFilteredProducts() {
 function sortProducts(products) {
   const sortedProducts = [...products];
 
+  // Com busca semântica ativa e a ordenação padrão, mostra os mais relevantes primeiro
+  if (semanticActive() && state.sort === "recentes") {
+    const score = (p) => state.semantic.scores.get(p.id) ?? -1;
+    return sortedProducts.sort((a, b) => score(b) - score(a));
+  }
+
   switch (state.sort) {
     case "menor-preco":
       return sortedProducts.sort((a, b) => a.preco - b.preco);
@@ -166,6 +179,24 @@ function sortProducts(products) {
   }
 }
 
+/** Nenhum veículo tem todos os atributos pedidos: explica e oferece buscar por cada atributo. */
+function showSuggestions(suggestions) {
+  statusMessage.replaceChildren(document.createTextNode("Nenhum veículo atende a todos os critérios da busca. Veja por: "));
+  suggestions.forEach((s, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "link-button";
+    button.textContent = `${s.termo} (${s.qtd} ${s.qtd === 1 ? "veículo" : "veículos"})`;
+    button.addEventListener("click", () => {
+      searchInput.value = s.termo;
+      searchInput.dispatchEvent(new Event("input"));
+      searchInput.focus();
+    });
+    statusMessage.appendChild(button);
+    if (i < suggestions.length - 1) statusMessage.appendChild(document.createTextNode(" · "));
+  });
+}
+
 function renderProducts() {
   const filteredProducts = sortProducts(getFilteredProducts());
 
@@ -174,7 +205,13 @@ function renderProducts() {
 
   if (!filteredProducts.length) {
     statusMessage.hidden = false;
-    statusMessage.textContent = "Nenhum veículo encontrado com os filtros selecionados.";
+    if (semanticActive() && state.semantic.sugestoes.length) {
+      showSuggestions(state.semantic.sugestoes);
+      return;
+    }
+    statusMessage.textContent = state.searching
+      ? "Buscando por significado..."
+      : "Nenhum veículo encontrado com os filtros selecionados.";
     return;
   }
 
@@ -184,9 +221,28 @@ function renderProducts() {
   });
 }
 
+let searchTimer;
 searchInput.addEventListener("input", (event) => {
   state.query = event.target.value;
-  renderProducts();
+  renderProducts(); // resposta imediata pela busca por texto
+
+  clearTimeout(searchTimer);
+  const query = state.query.trim();
+  state.searching = query.length >= 3;
+  if (!state.searching) return;
+  searchTimer = setTimeout(async () => {
+    const data = await window.searchCatalog(query);
+    if (state.query.trim() !== query) return; // o usuário já digitou outra coisa
+    state.searching = false;
+    if (!data) { renderProducts(); return; } // falhou: fica só a busca por texto
+    state.semantic = {
+      query,
+      mode: data.mode,
+      sugestoes: data.semCorrespondencia ? data.sugestoes : [],
+      scores: new Map(data.results.filter((r) => r.relevante).map((r) => [r.id, r.score]))
+    };
+    renderProducts();
+  }, 400);
 });
 
 priceFilter.addEventListener("change", (event) => {
@@ -211,6 +267,7 @@ sortSelect.addEventListener("change", (event) => {
 
 clearFiltersButton.addEventListener("click", () => {
   state.query = "";
+  state.semantic = null;
   state.price = "todos";
   state.year = "todos";
   state.transmission = "todos";

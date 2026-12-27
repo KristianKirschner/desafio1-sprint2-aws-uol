@@ -1,0 +1,21 @@
+// Gera os embeddings dos veículos com o Titan Text Embeddings V2.
+// Uso: node scripts/embed-catalog.mjs   (depois de revisar o enriquecimento)
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { embed, EMBED_MODEL, DIMENSIONS } from "./lib/aws-cli.mjs";
+import { textoEmbedding, nome } from "./lib/catalogo.mjs";
+
+const root = new URL("../", import.meta.url);
+const products = JSON.parse(readFileSync(new URL("data/products.json", root), "utf8"));
+const enrFile = new URL("data/enrichment.json", root);
+const enr = existsSync(enrFile) ? JSON.parse(readFileSync(enrFile, "utf8")) : {};
+
+const items = {};
+for (const p of products) {
+  items[p.id] = embed(textoEmbedding(p, enr[p.id])).map((x) => Math.round(x * 1e5) / 1e5);
+  console.log(`#${p.id} ${nome(p)}${enr[p.id]?.revisado ? " (com enriquecimento)" : ""}`);
+}
+const saida = JSON.stringify({ model: EMBED_MODEL, dimensions: DIMENSIONS, items });
+writeFileSync(new URL("data/embeddings.json", root), saida);
+mkdirSync(new URL("backend/data/", root), { recursive: true });
+writeFileSync(new URL("backend/data/embeddings.json", root), saida); // vai junto com as Lambdas
+console.log(`\n${products.length} embeddings gravados em data/ e backend/data/`);

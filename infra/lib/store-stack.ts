@@ -32,6 +32,7 @@ const SITE_DIR_GEO = path.join(__dirname, "..", "..", "site");
 const GEO_FILES = fs
   .readdirSync(SITE_DIR_GEO)
   .filter((f) => /^produto-\d+\.html$/.test(f) || ["sitemap.xml", "llms.txt", "robots.txt"].includes(f));
+const EMBED_MODEL_ID = "amazon.titan-embed-text-v2:0";
 const CATALOG_FILE = path.join(__dirname, "..", "..", "data", "products.json");
 
 /** Converte um valor JSON para o formato de atributo do DynamoDB. */
@@ -249,6 +250,21 @@ function handler(event) {
       })
     );
 
+    const searchFn = new lambda.Function(this, "SearchFn", {
+      ...commonFn,
+      handler: "search.handler",
+      logGroup: mkLogs("Search"),
+      description: "GET /search: busca semântica (Titan Embeddings no Bedrock)",
+      environment: { ...commonFn.environment, EMBED_MODEL_ID: EMBED_MODEL_ID, MIN_SCORE: String(this.node.tryGetContext("minScore") ?? "0.15") },
+    });
+    vehicles.grantReadData(searchFn); // só para a busca por termos (reserva)
+    searchFn.addToRolePolicy(
+      new cdk.aws_iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel"],
+        resources: [`arn:aws:bedrock:${this.region}::foundation-model/${EMBED_MODEL_ID}`],
+      })
+    );
+
     vehicles.grantReadData(createFn);
     vehicles.grantReadData(vehiclesFn);
     table.grantWriteData(createFn);
@@ -326,6 +342,11 @@ function handler(event) {
       path: "/vehicles",
       methods: [apigwv2.HttpMethod.GET],
       integration: new integrations.HttpLambdaIntegration("VehiclesInt", vehiclesFn),
+    });
+    api.addRoutes({
+      path: "/search",
+      methods: [apigwv2.HttpMethod.GET],
+      integration: new integrations.HttpLambdaIntegration("SearchInt", searchFn),
     });
     api.addRoutes({
       path: "/simulations",
@@ -411,6 +432,7 @@ function handler(event) {
           // Extensão não padrão: endpoints reais da API da loja
           "x-endpoints": [
             { method: "GET", path: "/vehicles", auth: "none", description: "Lista o estoque de veículos" },
+            { method: "GET", path: "/search?q=", auth: "none", description: "Busca semântica no estoque (texto livre)" },
             { method: "POST", path: "/simulations", auth: "jwt", description: "Cria uma simulação de compra" },
             { method: "GET", path: "/simulations", auth: "jwt", description: "Lista as simulações do usuário" },
           ],

@@ -144,6 +144,18 @@
     return res.json();
   };
 
+  /** Busca semântica (GET /search). Devolve null se a API falhar, para a vitrine usar a busca por texto. */
+  window.searchCatalog = async (q) => {
+    await ready;
+    if (!config) return null;
+    try {
+      const res = await fetch(`${config.apiUrl}/search?q=${encodeURIComponent(q)}`);
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  };
+
   async function apiFetch(path, options = {}) {
     await ready;
     const token = await getIdToken();
