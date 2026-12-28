@@ -32,6 +32,7 @@ const SITE_DIR_GEO = path.join(__dirname, "..", "..", "site");
 const GEO_FILES = fs
   .readdirSync(SITE_DIR_GEO)
   .filter((f) => /^produto-\d+\.html$/.test(f) || ["sitemap.xml", "llms.txt", "robots.txt"].includes(f));
+const CHAT_MODEL_ID_PADRAO = "us.amazon.nova-pro-v1:0"; // Nova Pro via perfil de inferência (us-east-1)
 const EMBED_MODEL_ID = "amazon.titan-embed-text-v2:0";
 const CATALOG_FILE = path.join(__dirname, "..", "..", "data", "products.json");
 
@@ -265,6 +266,29 @@ function handler(event) {
       })
     );
 
+    const chatModelId: string = this.node.tryGetContext("chatModelId") ?? CHAT_MODEL_ID_PADRAO;
+    const chatFn = new lambda.Function(this, "ChatFn", {
+      ...commonFn,
+      handler: "chat.handler",
+      logGroup: mkLogs("Chat"),
+      description: "POST /chat: assistente RAG (Titan Embeddings + modelo de chat no Bedrock)",
+      memorySize: 512,
+      timeout: cdk.Duration.seconds(28),
+      environment: { ...commonFn.environment, EMBED_MODEL_ID: EMBED_MODEL_ID, CHAT_MODEL_ID: chatModelId },
+    });
+    vehicles.grantReadData(chatFn);
+    const chatBaseModel = chatModelId.replace(/^(us|eu|apac|global)\./, ""); // perfil de inferência -> modelo base
+    chatFn.addToRolePolicy(
+      new cdk.aws_iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel"],
+        resources: [
+          `arn:aws:bedrock:${this.region}::foundation-model/${EMBED_MODEL_ID}`,
+          `arn:aws:bedrock:*::foundation-model/${chatBaseModel}`,
+          `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/${chatModelId}`,
+        ],
+      })
+    );
+
     vehicles.grantReadData(createFn);
     vehicles.grantReadData(vehiclesFn);
     table.grantWriteData(createFn);
@@ -343,6 +367,11 @@ function handler(event) {
       methods: [apigwv2.HttpMethod.GET],
       integration: new integrations.HttpLambdaIntegration("VehiclesInt", vehiclesFn),
     });
+    const chatRoutes = api.addRoutes({
+      path: "/chat",
+      methods: [apigwv2.HttpMethod.POST],
+      integration: new integrations.HttpLambdaIntegration("ChatInt", chatFn),
+    });
     api.addRoutes({
       path: "/search",
       methods: [apigwv2.HttpMethod.GET],
@@ -365,6 +394,13 @@ function handler(event) {
       throttlingRateLimit: 20,
       throttlingBurstLimit: 40,
     };
+    // /chat é pública e chama um modelo pago: limite próprio, menor que o global
+    const defaultStage = api.defaultStage!.node.defaultChild as apigwv2.CfnStage;
+    defaultStage.routeSettings = {
+      "POST /chat": { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 }, // routeSettings é repassado cru ao CloudFormation: nomes em PascalCase
+    };
+    // O estágio só pode configurar a rota depois que ela existe (senão o deploy falha com 404)
+    chatRoutes.forEach((route) => defaultStage.addResourceDependency(route.node.defaultChild as apigwv2.CfnRoute));
 
     // ───────────────────────── Deploy do site (3 etapas, cada uma com seu Cache-Control) ─────────────────────────
     // 1) Imagens: raramente mudam -> cache longo no navegador e no edge.
@@ -433,6 +469,7 @@ function handler(event) {
           "x-endpoints": [
             { method: "GET", path: "/vehicles", auth: "none", description: "Lista o estoque de veículos" },
             { method: "GET", path: "/search?q=", auth: "none", description: "Busca semântica no estoque (texto livre)" },
+            { method: "POST", path: "/chat", auth: "none", description: "Assistente virtual (RAG) sobre o estoque e a loja; corpo { message, history }" },
             { method: "POST", path: "/simulations", auth: "jwt", description: "Cria uma simulação de compra" },
             { method: "GET", path: "/simulations", auth: "jwt", description: "Lista as simulações do usuário" },
           ],

@@ -84,6 +84,7 @@ function page(p) {
   <link rel="canonical" href="${U}/produto-${p.id}.html">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/chat.js" defer></script>
   <script type="application/ld+json">
 ${JSON.stringify(jsonLd(p), null, 2)}
   </script>${faqJsonLd(p)}

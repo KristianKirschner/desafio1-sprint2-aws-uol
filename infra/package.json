@@ -7,6 +7,7 @@
     "geo": "node ../scripts/build-geo.mjs",
     "enrich": "node ../scripts/enrich-catalog.mjs",
     "embed": "node ../scripts/embed-catalog.mjs",
+    "eval:chat": "node ../scripts/eval-chat.mjs",
     "eval:search": "node ../scripts/eval-search.mjs",
     "predeploy": "npm run geo",
     "presynth": "npm run geo",

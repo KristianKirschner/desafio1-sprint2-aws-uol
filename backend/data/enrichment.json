@@ -1,0 +1,330 @@
+{
+  "1": {
+    "resumo": "Chevrolet Celta LT 1.0 2013/2014, flex, câmbio manual e 161.700 km rodados. Indicado para uso urbano e como primeiro carro.",
+    "indicadoPara": [
+      "primeiro carro",
+      "deslocamentos urbanos",
+      "baixo custo de uso"
+    ],
+    "palavrasChave": [
+      "Chevrolet Celta",
+      "Celta LT 1.0",
+      "carro flex",
+      "câmbio manual",
+      "compacto",
+      "econômico",
+      "primeiro carro",
+      "uso urbano",
+      "baixo custo",
+      "Chevrolet 2014"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do carro?",
+        "resposta": "Chevrolet Celta."
+      },
+      {
+        "pergunta": "Qual é a versão e o ano?",
+        "resposta": "LT 1.0, fabricado em 2013 e modelo 2014."
+      },
+      {
+        "pergunta": "Qual é a cor do veículo?",
+        "resposta": "Vermelho."
+      },
+      {
+        "pergunta": "Qual é o combustível e o câmbio?",
+        "resposta": "Flex, com câmbio manual."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "2": {
+    "resumo": "Fiat Palio Attractive 1.0 2015/2016, hatch de entrada com motor flex e câmbio manual. Indicado para uso urbano, com custo-benefício e manutenção acessível.",
+    "indicadoPara": [
+      "uso urbano",
+      "motoristas que buscam manutenção acessível",
+      "quem valoriza custo-benefício"
+    ],
+    "palavrasChave": [
+      "Fiat Palio",
+      "hatch de entrada",
+      "motor flex",
+      "câmbio manual",
+      "custo-benefício",
+      "manutenção acessível",
+      "uso urbano",
+      "carro prata",
+      "Palio Attractive",
+      "Fiat 2016"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do carro?",
+        "resposta": "Fiat Palio."
+      },
+      {
+        "pergunta": "Qual é a versão do carro?",
+        "resposta": "Attractive 1.0."
+      },
+      {
+        "pergunta": "Qual é a cor do carro?",
+        "resposta": "Prata."
+      },
+      {
+        "pergunta": "Qual é o combustível do carro?",
+        "resposta": "Flex."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "3": {
+    "resumo": "Volkswagen Gol Trendline 1.0 2017/2018, flex, câmbio manual e 92.600 km rodados. Indicado para a cidade e para viagens.",
+    "indicadoPara": [
+      "uso urbano",
+      "viagens",
+      "quem busca manutenção simples"
+    ],
+    "palavrasChave": [
+      "Volkswagen Gol",
+      "Trendline 1.0",
+      "usado",
+      "flex",
+      "manual",
+      "cidade",
+      "viagem",
+      "manutenção",
+      "peças",
+      "robustez"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do carro?",
+        "resposta": "Volkswagen Gol."
+      },
+      {
+        "pergunta": "Qual é a versão do carro?",
+        "resposta": "Trendline 1.0."
+      },
+      {
+        "pergunta": "Qual é a cor do carro?",
+        "resposta": "Branco."
+      },
+      {
+        "pergunta": "Qual é o combustível do carro?",
+        "resposta": "Flex."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "4": {
+    "resumo": "Renault Sandero Expression 1.0 2018/2019, flex, câmbio manual e 79.210 km rodados. Hatch compacto com bom espaço interno e porta-malas útil para a rotina.",
+    "indicadoPara": [
+      "uso familiar",
+      "uso urbano",
+      "trabalho e uso diário"
+    ],
+    "palavrasChave": [
+      "Renault Sandero",
+      "hatch compacto",
+      "espaço interno",
+      "uso diário",
+      "versão Expression",
+      "carro simples",
+      "família",
+      "trabalho",
+      "porta-malas útil",
+      "carro prata"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a cor do Renault Sandero Expression 1.0?",
+        "resposta": "Prata."
+      },
+      {
+        "pergunta": "Qual é o combustível do Sandero?",
+        "resposta": "Flex."
+      },
+      {
+        "pergunta": "Qual é o câmbio do Sandero?",
+        "resposta": "Manual."
+      },
+      {
+        "pergunta": "Quais são os destaques do Sandero?",
+        "resposta": "Bom espaço interno, porta-malas útil para a categoria, condução simples e confortável e boa opção para uso familiar."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "5": {
+    "resumo": "Fiat Argo Drive 1.0, fabricado em 2021 e modelo 2022, com 52.140 km rodados. Hatch flex, câmbio manual, cor branca.",
+    "indicadoPara": [
+      "uso urbano",
+      "pequenas viagens",
+      "quem busca economia e conforto"
+    ],
+    "palavrasChave": [
+      "Fiat Argo",
+      "hatch",
+      "econômico",
+      "confortável",
+      "flex",
+      "manual",
+      "branco",
+      "Argo Drive",
+      "Fiat 2022",
+      "52.140 km"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do carro?",
+        "resposta": "Fiat Argo."
+      },
+      {
+        "pergunta": "Qual é a versão do carro?",
+        "resposta": "Drive 1.0."
+      },
+      {
+        "pergunta": "Qual é a cor do carro?",
+        "resposta": "Branco."
+      },
+      {
+        "pergunta": "Qual é o combustível do carro?",
+        "resposta": "Flex."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "6": {
+    "resumo": "Chevrolet Onix LT 1.0 Turbo AT 2022/2023, hatch com motor 1.0 turbo e câmbio automático. Indicado para cidade, estrada e rotina de trabalho.",
+    "indicadoPara": [
+      "uso urbano",
+      "viagens",
+      "rotina de trabalho"
+    ],
+    "palavrasChave": [
+      "Chevrolet Onix",
+      "hatch turbo",
+      "câmbio automático",
+      "econômico",
+      "versátil",
+      "uso diário",
+      "viagem",
+      "motor 1.0",
+      "flex",
+      "branco"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do carro?",
+        "resposta": "Chevrolet Onix."
+      },
+      {
+        "pergunta": "Qual é a versão e o ano?",
+        "resposta": "LT 1.0 Turbo AT, fabricado em 2022 e modelo 2023."
+      },
+      {
+        "pergunta": "Qual é o combustível e o câmbio?",
+        "resposta": "Flex, com câmbio automático."
+      },
+      {
+        "pergunta": "Qual é a cor do veículo?",
+        "resposta": "Branco."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "7": {
+    "resumo": "Volkswagen Polo Comfortline 1.0 TSI AT 2022/2023, com 38.940 km rodados, flex, câmbio automático, cor preta.",
+    "indicadoPara": [
+      "quem procura hatch compacto com conjunto mais refinado e bom desempenho",
+      "uso diário",
+      "viagens, com bom comportamento em estrada"
+    ],
+    "palavrasChave": [
+      "Volkswagen Polo",
+      "Comfortline 1.0 TSI",
+      "câmbio automático",
+      "hatch compacto",
+      "motor 1.0 TSI",
+      "flex",
+      "preto",
+      "uso diário",
+      "comportamento em estrada",
+      "Polo 2023"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do veículo?",
+        "resposta": "Volkswagen Polo."
+      },
+      {
+        "pergunta": "Qual é a versão do veículo?",
+        "resposta": "Comfortline 1.0 TSI AT."
+      },
+      {
+        "pergunta": "Qual é a cor do veículo?",
+        "resposta": "Preto."
+      },
+      {
+        "pergunta": "Qual é o combustível do veículo?",
+        "resposta": "Flex."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  },
+  "8": {
+    "resumo": "Hyundai HB20 Comfort 1.0 2023/2024, com 29.760 km rodados, flex e câmbio manual. Carro compacto, econômico e agradável de dirigir, de modelo recente.",
+    "indicadoPara": [
+      "uso urbano",
+      "rotina com passageiros",
+      "pequenas viagens"
+    ],
+    "palavrasChave": [
+      "Hyundai HB20",
+      "HB20 Comfort",
+      "carro compacto",
+      "econômico",
+      "uso urbano",
+      "flex",
+      "câmbio manual",
+      "bom custo-benefício",
+      "versátil",
+      "modelo recente"
+    ],
+    "perguntasFrequentes": [
+      {
+        "pergunta": "Qual é a marca e modelo do carro?",
+        "resposta": "Hyundai HB20."
+      },
+      {
+        "pergunta": "Qual é a versão do HB20?",
+        "resposta": "Comfort 1.0."
+      },
+      {
+        "pergunta": "Qual é a cor do veículo?",
+        "resposta": "Prata."
+      },
+      {
+        "pergunta": "Qual é o combustível?",
+        "resposta": "Flex."
+      }
+    ],
+    "modelo": "us.amazon.nova-pro-v1:0",
+    "alertas": [],
+    "revisado": true
+  }
+}

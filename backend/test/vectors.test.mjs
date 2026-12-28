@@ -74,3 +74,15 @@ test("faixa de preço da consulta filtra os veículos", () => {
   assert.deepEqual(faixaDePreco("acima de R$ 70.000"), { min: 70000 });
   assert.deepEqual(exibidos("carro até 50 mil"), ["1"]);
 });
+
+test("faixa de preço filtra antes de cortar no top-k", () => {
+  const vs = [
+    { id: 1, marca: "A", modelo: "Barato1", preco: 30000 },
+    { id: 2, marca: "A", modelo: "Barato2", preco: 40000 },
+    { id: 3, marca: "A", modelo: "Caro", preco: 90000 },
+  ];
+  // o caro tem o melhor score semântico; com k = 2 o barato2 só entra se o filtro vier antes do corte
+  const itens = { 1: [0.2, 0], 2: [0.1, 0], 3: [0.9, 0] };
+  const r = hibrido([1, 0], "carro até 50 mil", itens, vs, 2);
+  assert.deepEqual(r.map((x) => x.id), ["1", "2"]);
+});

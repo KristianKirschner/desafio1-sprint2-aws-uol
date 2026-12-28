@@ -1,0 +1,32 @@
+[
+  {
+    "id": "como-comprar",
+    "titulo": "Como comprar na Kriss Veículos",
+    "texto": "A compra é feita por simulação, um veículo por vez: não há carrinho. Na página do veículo, o cliente clica em Simular compra, informa nome, telefone e e-mail e escolhe a forma de pagamento. Para enviar a simulação é preciso estar logado: o cadastro é feito por e-mail, com confirmação por código."
+  },
+  {
+    "id": "formas-de-pagamento",
+    "titulo": "Formas de pagamento",
+    "texto": "A simulação aceita três formas de pagamento: à vista, financiamento e boleto. Em à vista e boleto, o total da proposta é o preço do veículo. No financiamento, o cliente informa o valor de entrada e escolhe o número de parcelas."
+  },
+  {
+    "id": "financiamento",
+    "titulo": "Como funciona o financiamento simulado",
+    "texto": "O financiamento é calculado pela Tabela Price, com taxa fixa de 1,89% ao mês. As parcelas disponíveis são 12, 24, 36 e 48. A entrada pode ser de zero até o valor do veículo. A proposta mostra o valor financiado, a entrada, o número de parcelas, o valor de cada parcela e o total pago. O sistema só calcula a proposta; não faz consulta de crédito."
+  },
+  {
+    "id": "acompanhamento",
+    "titulo": "Acompanhamento da simulação",
+    "texto": "Depois de enviada, a simulação aparece em Minhas simulações com o status Recebida. Quando a proposta é calculada, o status passa para Processada e a proposta fica visível no mesmo lugar. O preço usado é sempre o do catálogo da loja."
+  },
+  {
+    "id": "estoque",
+    "titulo": "Sobre o estoque",
+    "texto": "O estoque tem veículos usados, cada um com página própria com fotos, ficha técnica (marca, modelo, versão, ano de fabricação e do modelo, quilometragem, câmbio, combustível e cor), descrição e preço. Na vitrine é possível buscar por texto livre e filtrar por preço, ano e câmbio."
+  },
+  {
+    "id": "nao-informado",
+    "titulo": "Informações que a loja não publica neste site",
+    "texto": "Este site não traz endereço físico, horário de atendimento, telefone da loja, política de garantia, troca, entrega, test-drive nem descontos. Sobre esses assuntos o assistente não tem informação e deve dizer isso."
+  }
+]

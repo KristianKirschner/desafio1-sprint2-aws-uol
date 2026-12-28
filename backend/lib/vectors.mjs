@@ -55,14 +55,15 @@ export function hibrido(queryVec, queryText, items, vehicles, k = 5) {
   const faixa = faixaDePreco(queryText);
   const preco = new Map(vehicles.map((v) => [String(v.id), v.preco]));
   const fora = (id) => preco.get(id) !== undefined && ((faixa.max && preco.get(id) > faixa.max) || (faixa.min && preco.get(id) < faixa.min));
-  return Object.entries(items)
+  const todos = Object.entries(items)
     .map(([id, vec]) => {
       const semantico = dot(queryVec, vec);
       const lexical = lex.get(id) ?? 0;
       return { id, score: semantico + PESO_LEXICAL * lexical, semantico, lexical, lexMax, ou, fora: Boolean(fora(id)), faixa: Boolean(faixa.max || faixa.min) };
     })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, k);
+    .sort((a, b) => b.score - a.score);
+  // Faixa de preço pedida: tira quem está fora ANTES de cortar no top-k (senão um veículo válido pode ficar de fora)
+  return (faixa.max || faixa.min ? todos.filter((r) => !r.fora) : todos).slice(0, k);
 }
 
 /**
