@@ -35,3 +35,13 @@ test("sitemap e llms.txt listam todos os veículos", () => {
     assert.ok(llms.includes(`/produto-${p.id}.html`));
   }
 });
+
+test("páginas compartilháveis: Open Graph nas páginas de produto e no index", () => {
+  for (const ficha of catalogo) {
+    const html = read(`site/produto-${ficha.id}.html`);
+    for (const tag of ["og:title", "og:description", "og:url", "og:image", "og:type"]) assert.ok(html.includes(`property="${tag}"`), `${tag} em produto-${ficha.id}`);
+    assert.ok(html.includes(`content="__SITE_URL__/${ficha.imagens[0]}"`));
+  }
+  const index = read("site/index.html");
+  for (const tag of ["og:title", "og:description", "og:url", "og:image"]) assert.ok(index.includes(`property="${tag}"`), `${tag} no index`);
+});

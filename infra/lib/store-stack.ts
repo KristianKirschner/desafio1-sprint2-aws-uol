@@ -31,7 +31,7 @@ const SITE_DIR_GEO = path.join(__dirname, "..", "..", "site");
 /** Arquivos do site que carregam __SITE_URL__ e são publicados com a URL real do CloudFront. */
 const GEO_FILES = fs
   .readdirSync(SITE_DIR_GEO)
-  .filter((f) => /^produto-\d+\.html$/.test(f) || ["sitemap.xml", "llms.txt", "robots.txt"].includes(f));
+  .filter((f) => /^produto-\d+\.html$/.test(f) || ["index.html", "sitemap.xml", "llms.txt", "robots.txt"].includes(f));
 const CHAT_MODEL_ID_PADRAO = "us.amazon.nova-pro-v1:0"; // Nova Pro via perfil de inferência (us-east-1)
 const EMBED_MODEL_ID = "amazon.titan-embed-text-v2:0";
 const CATALOG_FILE = path.join(__dirname, "..", "..", "data", "products.json");

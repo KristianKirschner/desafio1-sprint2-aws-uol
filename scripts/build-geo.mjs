@@ -82,6 +82,14 @@ function page(p) {
   <title>${esc(nome(p))} | Kriss Veículos</title>
   <meta name="description" content="${esc(`${resumo(p)} ${brl(p.preco)}.`)}">
   <link rel="canonical" href="${U}/produto-${p.id}.html">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Kriss Veículos">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="${esc(nome(p))}">
+  <meta property="og:description" content="${esc(`${brl(p.preco)} · ${km(p.quilometragem)} · ${p.cambio} · ${p.combustivel} · ${p.cor}`)}">
+  <meta property="og:url" content="${U}/produto-${p.id}.html">
+  <meta property="og:image" content="${U}/${p.imagens[0]}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/chat.js" defer></script>
