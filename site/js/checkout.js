@@ -40,18 +40,24 @@ function renderSummary(product) {
   `;
 }
 
+const MONTHLY_RATE = 0.0189;
+
 function updateFinancingPreview() {
   if (!selectedProduct || financingFields.hidden) return;
 
-  const entry = Math.max(0, Number(downPaymentInput.value) || 0);
+  const entry = Math.min(selectedProduct.preco, Math.max(0, Number(downPaymentInput.value) || 0));
   const installments = Number(installmentsSelect.value);
   const financedAmount = Math.max(0, selectedProduct.preco - entry);
-  const installmentValue = financedAmount / installments;
+  const installmentValue =
+    financedAmount === 0
+      ? 0
+      : (financedAmount * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -installments));
+  const totalPaid = entry + installmentValue * installments;
 
   financingPreview.innerHTML = `
-    <span>Valor aproximado:</span>
+    <span>Valor estimado (Tabela Price):</span>
     <strong>${installments}x de ${moneyFormatter.format(installmentValue)}</strong>
-    <small>Cálculo sem juros e taxas.</small>
+    <small>Taxa de 1,89% a.m. Total estimado: ${moneyFormatter.format(totalPaid)}.</small>
   `;
 }
 
