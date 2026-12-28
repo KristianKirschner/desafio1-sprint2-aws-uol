@@ -24,12 +24,17 @@
     </div>
   </main>
   <script>
-    window.addEventListener("DOMContentLoaded", () => {
-      Auth.handleCallback().catch((err) => {
-        document.querySelector("#callbackStatus").innerHTML =
-          'Não foi possível concluir o login: ' + err.message + ' <a href="index.html">Voltar para a loja</a>';
+      window.addEventListener("DOMContentLoaded", () => {
+        Auth.handleCallback().catch((err) => {
+          const status = document.querySelector("#callbackStatus");
+          const link = document.createElement("a");
+          link.href = "index.html";
+          link.textContent = "Voltar para a loja";
+
+          status.textContent = `Não foi possível concluir o login: ${err.message} `;
+          status.appendChild(link);
+        });
       });
-    });
-  </script>
+    </script>
 </body>
 </html>
