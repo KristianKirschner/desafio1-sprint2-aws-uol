@@ -99,14 +99,14 @@
 
     <section class="how-section how-section-alt">
       <div class="container narrow">
-        <h2>3. Busca semântica e assistente com IA (Amazon Bedrock)</h2>
+        <h2>3. Busca híbrida e assistente com IA (Amazon Bedrock)</h2>
 
         <p>
           Além do catálogo tradicional, o projeto integra modelos do Amazon Bedrock para busca inteligente e atendimento via chat:
         </p>
         <ul>
           <li>
-            <strong>Busca vetorial (<code>POST /search</code>):</strong> usa embeddings do catálogo gerados em <code>scripts/embed-catalog.mjs</code> e armazenados em <code>embeddings.json</code> para entender buscas em linguagem natural (como "carro automático branco").
+            <strong>Busca híbrida (<code>GET /search?q=</code>):</strong> combina embeddings do catálogo (gerados em <code>scripts/embed-catalog.mjs</code> e armazenados em <code>embeddings.json</code>) com bônus por atributos da ficha (cor, marca, câmbio, ano) e faixa de preço para entender buscas em linguagem natural (como "carro automático branco").
           </li>
           <li>
             <strong>Assistente de vendas com RAG (<code>POST /chat</code>):</strong> recupera os veículos mais relevantes do estoque e dados da loja antes de gerar a resposta, evitando invenções e mantendo foco no catálogo real.
