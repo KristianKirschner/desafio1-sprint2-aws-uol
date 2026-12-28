@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Como o projeto Kriss Veículos foi construído: arquitetura serverless na AWS, fluxo orientado a eventos e CDK.">
+  <meta name="description" content="Como o projeto Kriss Veículos foi construído: arquitetura serverless na AWS, busca semântica, assistente com Amazon Bedrock, GEO e fluxo orientado a eventos.">
   <title>Como este projeto foi feito | Kriss Veículos</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 
@@ -31,7 +33,7 @@
       <div class="container narrow">
         <h1>Como este projeto foi feito</h1>
         <p>
-          Arquitetura headless e orientada a eventos desenvolvida para o bootcamp AWS AI FDE for Commerce. A loja permite autenticar usuários e registrar simulações de compra de forma assíncrona na AWS.
+          Plataforma headless e orientada a eventos desenvolvida para o bootcamp AWS AI FDE for Commerce. A loja combina catálogo no DynamoDB, autenticação com Cognito, busca semântica e assistente de vendas com Amazon Bedrock, além de páginas otimizadas para busca e IAs (GEO).
         </p>
       </div>
     </section>
@@ -54,19 +56,23 @@
         <div class="code-map">
 <pre><code>desafio1-sprint2-aws-uol/
 ├── site/                  front-end estático (S3 + CloudFront)
-│   ├── index.html · produto.html · checkout.html
-│   ├── minhas-simulacoes.html · callback.html · 404.html
-│   ├── js/  (catalog, product, checkout, auth, simulacoes)
+│   ├── index.html · produto-1..8.html · produto.html
+│   ├── checkout.html · minhas-simulacoes.html · callback.html · 404.html
+│   ├── robots.txt · sitemap.xml · llms.txt
+│   ├── js/  (catalog, product, gallery, checkout, auth, simulacoes, chat)
 │   ├── css/style.css
-│   ├── assets/  (images)
+│   ├── assets/  (images, favicon)
+│   ├── data/products.json
 │   └── como-fiz/index.html
-├── backend/               Lambdas (Node.js) + testes
+├── backend/               Lambdas (Node.js) + lib/ + data/ + testes
+├── scripts/               geração GEO, embeddings, enriquecimento e avaliação
+├── data/                  catálogo, embeddings, enriquecimento e dados da loja
 ├── infra/                 AWS CDK (TypeScript)
-└── docs/                  diagramas e documentação</code></pre>
+└── docs/                  diagrama AWS, avaliação do chat e relatórios PDF</code></pre>
         </div>
 
         <p>
-          O monorepo separa front-end estático, funções Lambda e infraestrutura como código (IaC) provisionada via AWS CDK.
+          O monorepo separa front-end estático, funções Lambda, scripts de pipeline de dados/GEO e infraestrutura como código (IaC) provisionada via AWS CDK.
         </p>
       </div>
     </section>
@@ -93,18 +99,42 @@
 
     <section class="how-section how-section-alt">
       <div class="container narrow">
-        <h2>3. Arquitetura AWS</h2>
+        <h2>3. Busca semântica e assistente com IA (Amazon Bedrock)</h2>
 
         <p>
-          A infraestrutura é 100% serverless e provisionada via AWS CDK: o front-end é entregue pelo CloudFront a partir de um bucket S3 privado (OAC), a API HTTP valida tokens JWT com Amazon Cognito e integra funções Lambda ao DynamoDB On-Demand e ao barramento EventBridge para processamento assíncrono.
+          Além do catálogo tradicional, o projeto integra modelos do Amazon Bedrock para busca inteligente e atendimento via chat:
         </p>
+        <ul>
+          <li>
+            <strong>Busca vetorial (<code>POST /search</code>):</strong> usa embeddings do catálogo gerados em <code>scripts/embed-catalog.mjs</code> e armazenados em <code>embeddings.json</code> para entender buscas em linguagem natural (como "carro automático branco").
+          </li>
+          <li>
+            <strong>Assistente de vendas com RAG (<code>POST /chat</code>):</strong> recupera os veículos mais relevantes do estoque e dados da loja antes de gerar a resposta, evitando invenções e mantendo foco no catálogo real.
+          </li>
+          <li>
+            <strong>Avaliação automatizada:</strong> os scripts <code>scripts/eval-search.mjs</code> e <code>scripts/eval-chat.mjs</code> validam a qualidade da busca e do chat, complementados por testes unitários em <code>backend/test/</code>.
+          </li>
+        </ul>
       </div>
     </section>
 
     <section class="how-section">
       <div class="container narrow">
-        <h2>4. Decisões de FinOps e resiliência</h2>
+        <h2>4. GEO, SEO e páginas estáticas</h2>
 
+        <p>
+          O script <code>scripts/build-geo.mjs</code> gera as páginas estáticas <code>produto-1.html</code> até <code>produto-8.html</code> a partir do catálogo em <code>data/products.json</code>. Cada página já sai pronta com galeria de miniaturas (<code>site/js/gallery.js</code>), FAQ expansível, dados estruturados <strong>JSON-LD</strong> (<code>Product</code>/<code>Offer</code>) e metatags <strong>Open Graph</strong>. O repositório também publica <code>robots.txt</code>, <code>sitemap.xml</code> e <code>llms.txt</code> na raiz do site.
+        </p>
+      </div>
+    </section>
+
+    <section class="how-section how-section-alt">
+      <div class="container narrow">
+        <h2>5. Arquitetura AWS e decisões de FinOps</h2>
+
+        <p>
+          A infraestrutura é 100% serverless e provisionada via AWS CDK (<code>infra/lib/store-stack.ts</code>): o front-end é entregue pelo CloudFront a partir de um bucket S3 privado (OAC), a API HTTP valida tokens JWT com Amazon Cognito e integra funções Lambda ao DynamoDB On-Demand e ao barramento EventBridge para processamento assíncrono.
+        </p>
         <p>
           Todos os serviços operam no modelo pay-per-use (sem NAT Gateway, VPC ociosa ou instâncias fixas), contando com Dead-Letter Queues (DLQ) nas filas SQS para garantir reprocessamento seguro em caso de falha nos consumidores.
         </p>
