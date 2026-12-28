@@ -418,9 +418,7 @@ function handler(event) {
       sources: [s3deploy.Source.asset(SITE_DIR, { exclude: ["assets/**", "config.json", ...GEO_FILES] })],
       destinationBucket: siteBucket,
       cacheControl: [s3deploy.CacheControl.fromString("public, max-age=0, s-maxage=86400, must-revalidate")],
-      prune: false, // prune=true apagaria assets/ e config.json (outros deployments no mesmo bucket)
-      distribution,
-      distributionPaths: ["/*"],
+      prune: false,
     });
 
     // 3) config.json gerado com os valores reais do stack (API, Cognito). Nunca fica em cache.
