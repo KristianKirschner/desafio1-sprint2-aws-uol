@@ -187,6 +187,8 @@ npm run deploy
 
 O assistente fica no canto da loja (botão **Assistente**) e responde sobre o estoque e sobre a loja. Ele usa o modelo de chat do Bedrock (`us.amazon.nova-pro-v1:0`, configurável com `-c chatModelId=...`) e os mesmos embeddings da busca.
 
+**Por que um RAG próprio e não Bedrock Agents ou Knowledge Bases.** O enunciado pede um agente com consulta RAG usando o Bedrock. A decisão foi montar o fluxo de recuperação e geração diretamente sobre o Bedrock (Titan Embeddings para os vetores e Nova Pro para responder), em vez de usar os produtos Bedrock Agents e Knowledge Bases, por quatro motivos: (1) o catálogo tem 8 veículos, e uma Knowledge Base exigiria um banco vetorial gerenciado (como o OpenSearch Serverless), com custo fixo desproporcional ao projeto; (2) a busca e o chat compartilham o mesmo índice de vetores; (3) o controle total do prompt e do contexto permitiu as verificações da avaliação (filtro de preço calculado pelo código, checagem de números e filtro de saída); (4) todo o comportamento fica no repositório e é testável. A contrapartida é que o índice é estático (é preciso rodar `npm run embed` e fazer deploy quando o catálogo muda).
+
 **Fluxo de `POST /chat` (`backend/chat.mjs`)**
 
 1. **Recuperação.** A pergunta, junto com a pergunta anterior do cliente (para entender "e a cor dele?"), vira um vetor (Titan). Com a busca híbrida da seção anterior, saem os 3 veículos mais relacionados; pelos vetores de `data/loja.json`, os 2 textos da loja mais próximos (como comprar, formas de pagamento, financiamento, acompanhamento, estoque, o que a loja não publica).
