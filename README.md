@@ -68,10 +68,11 @@ A solução é dividida em três camadas principais provisionadas na stack `Kris
 │   ├── loja.json                # Informações institucionais e regras da loja
 │   └── products.json            # Carga inicial do catálogo
 ├── docs/
-│   ├── arquitetura-aws.png      # Diagrama da arquitetura serverless
-│   ├── avaliacao-chat.md        # Respostas completas da avaliação do chat
-│   ├── relatorio-avaliacao.pdf  # Relatório de avaliação da solução (Desafio 2)
-│   └── relatorio-workshop.pdf   # Relatório do workshop de GEO
+│   ├── arquitetura-aws.png          # Diagrama da arquitetura serverless
+│   ├── avaliacao-chat.md            # Respostas completas da avaliação do chat
+│   ├── diagnostico-geo-squad-2.xlsx # Planilha de diagnóstico GEO (entregável do workshop)
+│   ├── relatorio-avaliacao.pdf      # Relatório de avaliação da solução (Desafio 2)
+│   └── relatorio-workshop.pdf       # Relatório do workshop de GEO
 ├── infra/
 │   ├── bin/app.ts               # Ponto de entrada da aplicação CDK
 │   ├── lib/store-stack.ts       # Definição completa da KrissStoreStack
@@ -183,6 +184,12 @@ npx cdk destroy
 - Os cards da vitrine e o checkout apontam para essas páginas estáticas, legíveis por crawlers e assistentes sem executar JavaScript.
 - `site/robots.txt` (inclui `Sitemap:`): libera buscadores e assistentes de IA nas páginas públicas e bloqueia crawlers de treinamento e as áreas de usuário.
 - `/.well-known/ucp`: manifesto no formato de perfil do UCP (versão 2026-04-08) com o endpoint da API. Ele **não declara capabilities padrão do UCP**, porque a API não implementa catalog, checkout ou order do protocolo. Os endpoints reais estão na extensão não padrão `x-endpoints`.
+
+## Workshop de GEO
+
+- **Planilha de diagnóstico:** [`docs/diagnostico-geo-squad-2.xlsx`](docs/diagnostico-geo-squad-2.xlsx)
+
+Entrega referente ao que o Cristofer pediu durante o workshop de GEO.
 
 ## IA no catálogo e na busca (Desafio 2)
 
