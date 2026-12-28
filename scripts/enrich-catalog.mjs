@@ -1,4 +1,4 @@
-// Enriquece o catálogo com o Claude (Bedrock): resumo, perguntas frequentes e palavras-chave.
+// Enriquece o catálogo com o Amazon Nova Pro (Bedrock): resumo, perguntas frequentes e palavras-chave.
 // Uso: node scripts/enrich-catalog.mjs [--force]
 // Gera data/enrichment.json com "revisado": false. Leia, ajuste e troque para true: só os revisados são usados.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
