@@ -1309,3 +1309,43 @@ a {
 .chat-form input { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--border-dark); border-radius: 6px; font: inherit; }
 .chat-send { padding: 0 16px; border: 0; border-radius: 6px; background: var(--blue); color: var(--white); font: inherit; font-weight: 700; cursor: pointer; }
 .chat-send:disabled { opacity: 0.6; cursor: wait; }
+
+/* ── Identidade visual (paleta azul) ── */
+:root { --blue: #0a62d0; --blue-dark: #072f66; --blue-night: #061d40; --blue-soft: #eaf3ff; --bg: #eef3fa; --border: #d6e0ee; }
+body { font-family: Barlow, Arial, sans-serif; }
+h1, h2, .brand, .home-intro-title, .product-price, .detail-price, .summary-price { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+.site-header { background: var(--blue-night); border-bottom-color: var(--blue); }
+.brand { font-size: 27px; }
+.home-intro { border: 0; background: linear-gradient(120deg, var(--blue-night), var(--blue-dark) 55%, var(--blue)); color: #fff; }
+.home-intro-inner { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; padding-block: 52px; }
+.home-intro-title { color: #fff; font-size: clamp(42px, 6vw, 72px); font-weight: 800; line-height: .98; }
+.home-intro-copy { color: #cfe1ff; font-size: 19px; margin-bottom: 26px; }
+.home-intro .search-field input { height: 58px; border: 0; border-radius: 8px; font-size: 17px; }
+.home-intro .search-field { margin-bottom: 12px; }
+.search-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #cfe1ff; }
+.chip { padding: 6px 12px; border: 1px solid #6f9fe0; border-radius: 99px; background: transparent; color: #fff; cursor: pointer; }
+.chip:hover { background: #fff; color: var(--blue-dark); }
+.hero-car { position: relative; color: #fff; }
+.hero-car img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; }
+.hero-car span { position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 6px; background: var(--blue-night); font-weight: 700; }
+.page-heading h1 { font-size: 38px; }
+.catalog-tools, .product-card, .detail-info, .vehicle-description { border-radius: 10px; }
+.product-card h2 { font-size: 23px; }
+.product-price { font-size: 32px; color: var(--blue-dark); }
+.product-card:hover { box-shadow: 0 8px 22px rgba(7, 47, 102, .18); }
+.product-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.product-tags li { padding: 3px 9px; border-radius: 5px; background: var(--blue-soft); color: var(--blue-dark); font-size: 13px; font-weight: 600; }
+.detail-info h1 { font-size: 40px; }
+.detail-price { font-size: 46px; color: var(--blue-dark); }
+.gallery-main, .gallery-thumb { border-radius: 8px; overflow: hidden; }
+.vehicle-description { display: block; }
+.vehicle-description-text { max-width: 820px; }
+.vehicle-description h2 { margin: 26px 0 10px; font-size: 26px; }
+.vehicle-description h2:first-child { margin-top: 0; }
+.vehicle-description details { border-top: 1px solid var(--border); padding: 12px 0; }
+.vehicle-description summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 760px) {
+  .home-intro-inner { grid-template-columns: 1fr; gap: 24px; padding-block: 32px; }
+  .gallery-main img { aspect-ratio: 4/3; object-fit: cover; }
+}
+.hero-car img { height: auto; }

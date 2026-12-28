@@ -16,6 +16,8 @@
   <meta property="og:image" content="__SITE_URL__/assets/images/celta/01.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/auth.js" defer></script>
   <script src="js/catalog.js" defer></script>
@@ -38,10 +40,20 @@
     <div class="home-intro">
       <div class="container home-intro-inner">
         <div>
-          <p class="home-intro-title">Usados e seminovos</p>
-          <p class="home-intro-copy">Opções de entrada e modelos mais recentes no mesmo estoque.</p>
+          <p class="home-intro-title">Seu próximo carro está aqui</p>
+          <p class="home-intro-copy">Usados e seminovos, com simulação de compra online.</p>
+            <label class="search-field" for="searchInput">
+              <span class="visually-hidden">Buscar veículos</span>
+              <input id="searchInput" type="search" placeholder="Busque um carro ou descreva o que procura" autocomplete="off">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+            </label>
+
+          <div class="search-examples"><span>Experimente:</span><button type="button" class="chip" data-busca="carro automático branco">carro automático branco</button><button type="button" class="chip" data-busca="primeiro carro econômico">primeiro carro econômico</button><button type="button" class="chip" data-busca="Onix">Onix</button></div>
         </div>
-        <a class="home-intro-link" href="#catalogo">Ver veículos disponíveis ↓</a>
+        <a class="hero-car" href="produto-8.html">
+          <img src="assets/images/hb20/01.webp" alt="Hyundai HB20" width="800" height="600">
+          <span>Hyundai HB20 2024</span>
+        </a>
       </div>
     </div>
 
@@ -50,18 +62,11 @@
         <div class="page-heading">
           <div>
             <h1 id="catalog-title">Veículos em estoque</h1>
-            <p>Confira nossos veículos disponíveis.</p>
           </div>
         </div>
 
         <div class="catalog-tools">
           <div class="catalog-tools-main">
-            <label class="search-field" for="searchInput">
-              <span class="visually-hidden">Buscar veículos</span>
-              <input id="searchInput" type="search" placeholder="Busque por marca, modelo ou descreva o que procura (ex.: carro automático branco)" autocomplete="off">
-              <span class="search-icon" aria-hidden="true">⌕</span>
-            </label>
-
             <div class="filter-area" aria-label="Filtros do estoque">
               <label class="filter-field" for="priceFilter">
                 <span>Preço</span>

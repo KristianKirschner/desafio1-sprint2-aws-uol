@@ -15,8 +15,11 @@
   <meta property="og:image" content="__SITE_URL__/assets/images/sandero/01.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/chat.js" defer></script>
+  <script src="js/gallery.js" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -137,17 +140,20 @@
       <div class="product-detail">
         <div class="product-gallery">
           <div class="gallery-main">
-          <img src="assets/images/sandero/01.webp" alt="Renault Sandero - foto 1" width="800" height="600" fetchpriority="high">
-          <img src="assets/images/sandero/02.webp" alt="Renault Sandero - foto 2" width="800" height="600" loading="lazy">
-          <img src="assets/images/sandero/03.webp" alt="Renault Sandero - foto 3" width="800" height="600" loading="lazy">
-          <img src="assets/images/sandero/04.webp" alt="Renault Sandero - foto 4" width="800" height="600" loading="lazy">
+          <img id="foto-principal" src="assets/images/sandero/01.webp" alt="Renault Sandero - foto 1" width="800" height="600" fetchpriority="high">
+          </div>
+          <div class="gallery-thumbnails">
+          <a class="gallery-thumb is-active" href="assets/images/sandero/01.webp"><img src="assets/images/sandero/01.webp" alt="Renault Sandero - foto 1" width="200" height="150"></a>
+          <a class="gallery-thumb" href="assets/images/sandero/02.webp"><img src="assets/images/sandero/02.webp" alt="Renault Sandero - foto 2" width="200" height="150"></a>
+          <a class="gallery-thumb" href="assets/images/sandero/03.webp"><img src="assets/images/sandero/03.webp" alt="Renault Sandero - foto 3" width="200" height="150"></a>
+          <a class="gallery-thumb" href="assets/images/sandero/04.webp"><img src="assets/images/sandero/04.webp" alt="Renault Sandero - foto 4" width="200" height="150"></a>
           </div>
         </div>
         <section class="detail-info">
           <h1>Renault Sandero</h1>
           <p class="detail-version">Expression 1.0</p>
           <p class="detail-year">2018/2019</p>
-          <strong class="detail-price">R$ 54.900,00</strong>
+          <strong class="detail-price">R$ 54.900</strong>
           <a class="button button-primary button-wide" href="checkout.html?id=4">Simular compra</a>
           <dl class="spec-list">
             <div><dt>Quilometragem</dt><dd>79.210 km</dd></div>
@@ -170,16 +176,22 @@
             <h2>Resumo</h2>
             <p>Renault Sandero Expression 1.0 2018/2019, flex, câmbio manual e 79.210 km rodados. Hatch compacto com bom espaço interno e porta-malas útil para a rotina.</p>
             <h2>Perguntas frequentes</h2>
-            <dl>
-              <dt>Qual é a cor do Renault Sandero Expression 1.0?</dt>
-              <dd>Prata.</dd>
-              <dt>Qual é o combustível do Sandero?</dt>
-              <dd>Flex.</dd>
-              <dt>Qual é o câmbio do Sandero?</dt>
-              <dd>Manual.</dd>
-              <dt>Quais são os destaques do Sandero?</dt>
-              <dd>Bom espaço interno, porta-malas útil para a categoria, condução simples e confortável e boa opção para uso familiar.</dd>
-            </dl>
+            <details>
+              <summary>Qual é a cor do Renault Sandero Expression 1.0?</summary>
+              <p>Prata.</p>
+            </details>
+            <details>
+              <summary>Qual é o combustível do Sandero?</summary>
+              <p>Flex.</p>
+            </details>
+            <details>
+              <summary>Qual é o câmbio do Sandero?</summary>
+              <p>Manual.</p>
+            </details>
+            <details>
+              <summary>Quais são os destaques do Sandero?</summary>
+              <p>Bom espaço interno, porta-malas útil para a categoria, condução simples e confortável e boa opção para uso familiar.</p>
+            </details>
           </div>
         </section>
       </div>

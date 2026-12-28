@@ -22,7 +22,7 @@ const state = {
 const moneyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
-  minimumFractionDigits: 2
+  maximumFractionDigits: 0
 });
 
 const numberFormatter = new Intl.NumberFormat("pt-BR");
@@ -131,8 +131,12 @@ function createProductCard(product, index) {
     <div class="product-card-body">
       <h2>${product.marca} ${product.modelo}</h2>
       <p class="product-version">${product.versao}</p>
-      <p class="product-meta">${product.anoFabricacao}/${product.anoModelo} &nbsp;|&nbsp; ${numberFormatter.format(product.quilometragem)} km</p>
-      <p class="product-meta">${product.cambio} &nbsp;|&nbsp; ${product.combustivel}</p>
+      <ul class="product-tags">
+        <li>${product.anoFabricacao}/${product.anoModelo}</li>
+        <li>${numberFormatter.format(product.quilometragem)} km</li>
+        <li>${product.cambio}</li>
+        <li>${product.combustivel}</li>
+      </ul>
       <strong class="product-price">${moneyFormatter.format(product.preco)}</strong>
     </div>
   `;
@@ -293,3 +297,11 @@ async function loadProducts() {
 }
 
 loadProducts();
+
+document.querySelectorAll("[data-busca]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    searchInput.value = chip.dataset.busca;
+    searchInput.dispatchEvent(new Event("input"));
+    document.querySelector("#catalogo").scrollIntoView();
+  });
+});

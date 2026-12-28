@@ -65,14 +65,17 @@ function faqHtml(p) {
             <h2>Resumo</h2>
             <p>${esc(e.resumo)}</p>
             <h2>Perguntas frequentes</h2>
-            <dl>
-${e.perguntasFrequentes.map((f) => `              <dt>${esc(f.pergunta)}</dt>\n              <dd>${esc(f.resposta)}</dd>`).join("\n")}
-            </dl>`;
+${e.perguntasFrequentes.map((f) => `            <details>
+              <summary>${esc(f.pergunta)}</summary>
+              <p>${esc(f.resposta)}</p>
+            </details>`).join("\n")}`;
 }
 
 function page(p) {
-  const imgs = p.imagens
-    .map((i, n) => `          <img src="${esc(i)}" alt="${esc(`${p.marca} ${p.modelo} - foto ${n + 1}`)}" width="800" height="600"${n === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`)
+  const alt = (n) => esc(`${p.marca} ${p.modelo} - foto ${n + 1}`);
+  const imgs = `          <img id="foto-principal" src="${esc(p.imagens[0])}" alt="${alt(0)}" width="800" height="600" fetchpriority="high">`;
+  const thumbs = p.imagens
+    .map((i, n) => `          <a class="gallery-thumb${n === 0 ? " is-active" : ""}" href="${esc(i)}"><img src="${esc(i)}" alt="${alt(n)}" width="200" height="150"></a>`)
     .join("\n");
   return `<!doctype html>
 <html lang="pt-BR">
@@ -91,8 +94,11 @@ function page(p) {
   <meta property="og:image" content="${U}/${p.imagens[0]}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/chat.js" defer></script>
+  <script src="js/gallery.js" defer></script>
   <script type="application/ld+json">
 ${JSON.stringify(jsonLd(p), null, 2)}
   </script>${faqJsonLd(p)}
@@ -117,12 +123,15 @@ ${JSON.stringify(jsonLd(p), null, 2)}
           <div class="gallery-main">
 ${imgs}
           </div>
+          <div class="gallery-thumbnails">
+${thumbs}
+          </div>
         </div>
         <section class="detail-info">
           <h1>${esc(`${p.marca} ${p.modelo}`)}</h1>
           <p class="detail-version">${esc(p.versao)}</p>
           <p class="detail-year">${p.anoFabricacao}/${p.anoModelo}</p>
-          <strong class="detail-price">${brl(p.preco)}</strong>
+          <strong class="detail-price">${brl(p.preco).replace(/,00$/, "")}</strong>
           <a class="button button-primary button-wide" href="checkout.html?id=${p.id}">Simular compra</a>
           <dl class="spec-list">
             <div><dt>Quilometragem</dt><dd>${km(p.quilometragem)}</dd></div>

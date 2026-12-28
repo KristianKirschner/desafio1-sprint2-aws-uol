@@ -15,8 +15,11 @@
   <meta property="og:image" content="__SITE_URL__/assets/images/celta/01.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/chat.js" defer></script>
+  <script src="js/gallery.js" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -137,17 +140,20 @@
       <div class="product-detail">
         <div class="product-gallery">
           <div class="gallery-main">
-          <img src="assets/images/celta/01.webp" alt="Chevrolet Celta - foto 1" width="800" height="600" fetchpriority="high">
-          <img src="assets/images/celta/02.webp" alt="Chevrolet Celta - foto 2" width="800" height="600" loading="lazy">
-          <img src="assets/images/celta/03.webp" alt="Chevrolet Celta - foto 3" width="800" height="600" loading="lazy">
-          <img src="assets/images/celta/04.webp" alt="Chevrolet Celta - foto 4" width="800" height="600" loading="lazy">
+          <img id="foto-principal" src="assets/images/celta/01.webp" alt="Chevrolet Celta - foto 1" width="800" height="600" fetchpriority="high">
+          </div>
+          <div class="gallery-thumbnails">
+          <a class="gallery-thumb is-active" href="assets/images/celta/01.webp"><img src="assets/images/celta/01.webp" alt="Chevrolet Celta - foto 1" width="200" height="150"></a>
+          <a class="gallery-thumb" href="assets/images/celta/02.webp"><img src="assets/images/celta/02.webp" alt="Chevrolet Celta - foto 2" width="200" height="150"></a>
+          <a class="gallery-thumb" href="assets/images/celta/03.webp"><img src="assets/images/celta/03.webp" alt="Chevrolet Celta - foto 3" width="200" height="150"></a>
+          <a class="gallery-thumb" href="assets/images/celta/04.webp"><img src="assets/images/celta/04.webp" alt="Chevrolet Celta - foto 4" width="200" height="150"></a>
           </div>
         </div>
         <section class="detail-info">
           <h1>Chevrolet Celta</h1>
           <p class="detail-version">LT 1.0</p>
           <p class="detail-year">2013/2014</p>
-          <strong class="detail-price">R$ 36.900,00</strong>
+          <strong class="detail-price">R$ 36.900</strong>
           <a class="button button-primary button-wide" href="checkout.html?id=1">Simular compra</a>
           <dl class="spec-list">
             <div><dt>Quilometragem</dt><dd>161.700 km</dd></div>
@@ -170,16 +176,22 @@
             <h2>Resumo</h2>
             <p>Chevrolet Celta LT 1.0 2013/2014, flex, câmbio manual e 161.700 km rodados. Indicado para uso urbano e como primeiro carro.</p>
             <h2>Perguntas frequentes</h2>
-            <dl>
-              <dt>Qual é a marca e modelo do carro?</dt>
-              <dd>Chevrolet Celta.</dd>
-              <dt>Qual é a versão e o ano?</dt>
-              <dd>LT 1.0, fabricado em 2013 e modelo 2014.</dd>
-              <dt>Qual é a cor do veículo?</dt>
-              <dd>Vermelho.</dd>
-              <dt>Qual é o combustível e o câmbio?</dt>
-              <dd>Flex, com câmbio manual.</dd>
-            </dl>
+            <details>
+              <summary>Qual é a marca e modelo do carro?</summary>
+              <p>Chevrolet Celta.</p>
+            </details>
+            <details>
+              <summary>Qual é a versão e o ano?</summary>
+              <p>LT 1.0, fabricado em 2013 e modelo 2014.</p>
+            </details>
+            <details>
+              <summary>Qual é a cor do veículo?</summary>
+              <p>Vermelho.</p>
+            </details>
+            <details>
+              <summary>Qual é o combustível e o câmbio?</summary>
+              <p>Flex, com câmbio manual.</p>
+            </details>
           </div>
         </section>
       </div>
