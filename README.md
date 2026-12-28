@@ -37,36 +37,73 @@ A solução é dividida em três camadas principais provisionadas na stack `Kris
 ```text
 .
 ├── backend/
+│   ├── chat.mjs                 # Handler POST /chat (assistente RAG)
 │   ├── create-simulation.mjs    # Handler POST /simulations
 │   ├── list-simulations.mjs     # Handler GET /simulations (Query por usuário)
+│   ├── list-vehicles.mjs        # Handler GET /vehicles
 │   ├── process-simulation.mjs   # Consumer SQS (Tabela Price e DynamoDB)
 │   ├── publish-events.mjs       # DynamoDB Stream -> EventBridge
-│   ├── list-vehicles.mjs        # Handler GET /vehicles
+│   ├── search.mjs               # Handler GET /search (busca híbrida)
+│   ├── data/                    # Dados empacotados com as Lambdas (gerados por embed-catalog.mjs)
+│   │   ├── embeddings.json
+│   │   ├── enrichment.json
+│   │   └── loja.json
 │   ├── lib/
+│   │   ├── bedrock.mjs          # Chamadas de embedding no Amazon Bedrock
 │   │   ├── catalog.mjs          # Leitura do catálogo no DynamoDB
 │   │   ├── events.mjs           # Montagem dos eventos de domínio
-│   │   └── simulation.mjs       # Regras de negócio e cálculo Tabela Price
-│   └── test/
-│       ├── events.test.mjs      # Testes dos eventos (node:test)
-│       └── simulation.test.mjs  # Testes das regras de negócio (node:test)
-├── data/products.json           # Carga inicial do catálogo
+│   │   ├── rag.mjs              # Prompt, montagem de contexto e checagens do chat
+│   │   ├── simulation.mjs       # Regras de negócio e cálculo Tabela Price
+│   │   └── vectors.mjs          # Busca vetorial, híbrida e faixa de preço
+│   └── test/                    # Testes unitários (node:test)
+│       ├── events.test.mjs
+│       ├── guard.test.mjs
+│       ├── jsonld.test.mjs
+│       ├── rag.test.mjs
+│       ├── simulation.test.mjs
+│       └── vectors.test.mjs
+├── data/
+│   ├── embeddings.json          # Vetores dos veículos e textos da loja
+│   ├── enrichment.json          # Resumos, palavras-chave e FAQs revisados
+│   ├── loja.json                # Informações institucionais e regras da loja
+│   └── products.json            # Carga inicial do catálogo
 ├── docs/
-│   └── arquitetura-aws.png      # Diagrama da arquitetura serverless
+│   ├── arquitetura-aws.png      # Diagrama da arquitetura serverless
+│   ├── avaliacao-chat.md        # Respostas completas da avaliação do chat
+│   ├── relatorio-avaliacao.pdf  # Relatório de avaliação da solução (Desafio 2)
+│   └── relatorio-workshop.pdf   # Relatório do workshop de GEO
 ├── infra/
 │   ├── bin/app.ts               # Ponto de entrada da aplicação CDK
 │   ├── lib/store-stack.ts       # Definição completa da KrissStoreStack
 │   ├── cdk.json
-│   └── package.json
+│   ├── package.json
+│   └── tsconfig.json
+├── scripts/
+│   ├── build-geo.mjs            # Gera produto-1..8.html, sitemap.xml e llms.txt
+│   ├── embed-catalog.mjs        # Gera embeddings e copia dados para backend/data/
+│   ├── enrich-catalog.mjs       # Enriquece o catálogo via Bedrock
+│   ├── eval-chat.mjs            # Avaliação automatizada do chatbot
+│   ├── eval-search.mjs          # Avaliação comparativa da busca (pura vs. híbrida)
+│   └── lib/
+│       ├── aws-cli.mjs
+│       └── catalogo.mjs
 └── site/
     ├── index.html               # Catálogo de veículos
-    ├── produto.html             # Detalhes do veículo selecionado
+    ├── produto-1.html .. 8.html # Páginas estáticas por veículo (JSON-LD + FAQ)
+    ├── produto.html             # Página dinâmica de detalhes (fallback)
     ├── checkout.html            # Formulário de simulação de compra
     ├── minhas-simulacoes.html   # Histórico autenticado do cliente
     ├── callback.html            # Retorno OAuth2 / PKCE do Cognito
     ├── 404.html                 # Página de erro
+    ├── robots.txt               # Política de crawlers e bots de IA
+    ├── sitemap.xml              # Sitemap gerado pelo build-geo.mjs
+    ├── llms.txt                 # Índice do estoque para agentes
+    ├── 6842576139a84ad3b380513f000cdafa.txt # Chave de verificação IndexNow
     ├── como-fiz/index.html      # Documentação técnica da arquitetura
+    ├── data/products.json       # Cópia local do catálogo
     ├── css/style.css
-    └── js/                      # Módulos client-side (auth, catalog, checkout, product, simulacoes)
+    ├── assets/                  # Imagens .webp, favicon e placeholder
+    └── js/                      # Módulos client-side (auth, catalog, chat, checkout, gallery, product, simulacoes)
 ```
 
 ## Como Executar e Implantar
@@ -114,6 +151,8 @@ npx cdk deploy -c notificationEmail=seu-email@dominio.com
 | Rota | Auth | Resposta |
 |---|---|---|
 | `GET /vehicles` | pública | 200, lista de veículos |
+| `GET /search?q=` | pública | 200 `{ mode, minScore, semCorrespondencia, sugestoes, results }` |
+| `POST /chat` | pública | 200 `{ reply, fontes, aviso }`; 400/503 em erro |
 | `POST /simulations` | JWT | 202 `{ id, status, createdAt }`; 400 com `fields` |
 | `GET /simulations` | JWT | 200 `{ items }` |
 
@@ -171,7 +210,7 @@ Uma pessoa lê o arquivo e troca `revisado` para `true`. **Só o enriquecimento 
 
 ### Avaliação
 
-`npm run eval:search` compara a busca semântica pura com a híbrida em 10 consultas com resposta objetiva derivada da ficha (cor, câmbio, marca, faixa de preço) e 3 consultas fora do assunto, e imprime a precisão e os scores em tabela para o relatório.
+`npm run eval:search` compara a busca semântica pura com a híbrida em 10 consultas com resposta objetiva derivada da ficha (cor, câmbio, marca, faixa de preço), 1 consulta sem resposta no estoque e 3 consultas fora do assunto, e imprime a precisão e os scores em tabela para o relatório.
 
 ### Ordem para gerar tudo
 
